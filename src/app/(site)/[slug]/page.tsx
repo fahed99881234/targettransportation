@@ -6,22 +6,23 @@ import BookingForm from "@/components/BookingForm";
 import CtaBand from "@/components/CtaBand";
 import Faq from "@/components/Faq";
 import { ArrowIcon, CheckIcon, PhoneIcon, WhatsAppIcon } from "@/components/Icons";
-import { allPages, customRoutes, getPage } from "@/lib/content";
-import { serviceHref, services, site, waLink } from "@/lib/site";
+import { allPages, getPage, getServices, reservedSlugs } from "@/lib/content";
+import { canOptimize, serviceHref, site, waLink } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// Pages added later in the admin panel are rendered on first visit, then cached.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return allPages()
-    .filter((p) => !customRoutes.has(p.slug))
+export async function generateStaticParams() {
+  return (await allPages())
+    .filter((p) => !reservedSlugs.has(p.slug))
     .map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const page = getPage(slug);
+  const page = await getPage(slug);
   if (!page) return {};
   const images = page.seo.ogImage ? [page.seo.ogImage] : undefined;
   return {
@@ -46,9 +47,10 @@ function routeOf(name?: string): [string, string] {
 
 export default async function ContentPage({ params }: Props) {
   const { slug } = await params;
-  const page = getPage(slug);
-  if (!page || customRoutes.has(slug)) notFound();
+  const page = await getPage(slug);
+  if (!page || reservedSlugs.has(slug)) notFound();
 
+  const services = await getServices();
   const service = services.find((s) => s.slug === slug);
   const [from, to] = routeOf(service?.name);
   const related = services.filter((s) => s.slug !== slug && (!service || s.region === service.region)).slice(0, 6);
@@ -70,7 +72,7 @@ export default async function ContentPage({ params }: Props) {
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy">
         {page.heroImage && (
-          <Image src={page.heroImage} alt="" fill priority sizes="100vw" className="object-cover opacity-25" />
+          <Image src={page.heroImage} unoptimized={!canOptimize(page.heroImage)} alt="" fill priority sizes="100vw" className="object-cover opacity-25" />
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/40" />
         <div className="relative mx-auto max-w-7xl px-4 py-16 md:py-24">

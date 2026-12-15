@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Keep WordPress-style URLs (/about/, /dammam-to-bahrain-taxi/) so Google rankings carry over.
   trailingSlash: true,
+  images: {
+    // Images uploaded in the admin panel (Supabase Storage)
+    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
+  },
   turbopack: {
     rules: {
       "*.css": {

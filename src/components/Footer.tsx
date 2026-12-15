@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { serviceHref, services, site, waLink } from "@/lib/site";
+import { serviceHref, site, waLink, type ServiceLink } from "@/lib/site";
 import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./Icons";
 
 const popularSlugs = [
@@ -12,9 +12,9 @@ const popularSlugs = [
   "taxi-qatar-to-riyadh",
   "madinah-taxi-service",
 ];
-const popular = services.filter((s) => popularSlugs.includes(s.slug));
 
-export default function Footer() {
+export default function Footer({ services }: { services: ServiceLink[] }) {
+  const popular = services.filter((s) => popularSlugs.includes(s.slug));
   return (
     <footer className="bg-navy text-white/70">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:grid-cols-2 lg:grid-cols-4">

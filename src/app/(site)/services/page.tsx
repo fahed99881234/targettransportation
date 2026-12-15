@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import CtaBand from "@/components/CtaBand";
 import { ArrowIcon } from "@/components/Icons";
-import { getPage } from "@/lib/content";
-import { regions, serviceHref, services } from "@/lib/site";
+import { allPages, getServices } from "@/lib/content";
+import { canOptimize, regions, serviceHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "Services - targettransportation.co" },
@@ -15,9 +15,10 @@ export const metadata: Metadata = {
 
 const HOME_IMG = "/wp-content/uploads/2025/10/why-choose-us-khobar-to-bahrain-taxi-service-1024x683.webp";
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const [services, pages] = await Promise.all([getServices(), allPages()]);
   const cards = services.map((s) => {
-    const p = s.slug === "khobar-to-bahrain-taxi" ? null : getPage(s.slug);
+    const p = pages.find((x) => x.slug === s.slug);
     return { ...s, image: p?.heroImage ?? HOME_IMG, description: p?.seo.description ?? "Fixed SAR 300 fare, 45–60 minutes via the King Fahd Causeway. Available 24/7." };
   });
 
@@ -44,7 +45,7 @@ export default function ServicesPage() {
                 .map((c) => (
                   <Link key={c.slug} href={serviceHref(c.slug)} className="group overflow-hidden rounded-3xl border border-sand bg-white transition hover:-translate-y-1 hover:shadow-xl">
                     <div className="relative aspect-[16/9] bg-cream">
-                      <Image src={c.image} alt={c.name} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover" />
+                      <Image src={c.image} unoptimized={!canOptimize(c.image)} alt={c.name} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover" />
                     </div>
                     <div className="p-6">
                       <h3 className="text-lg font-semibold">{c.name}</h3>

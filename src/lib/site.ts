@@ -59,3 +59,6 @@ export const mainNav = [
   { href: "/blog/", label: "Blog" },
   { href: "/contact/", label: "Contact Us" },
 ];
+
+/** next/image can only optimize local and Supabase Storage images; others are shown as-is. */
+export const canOptimize = (src: string) => src.startsWith("/") || /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\//.test(src);

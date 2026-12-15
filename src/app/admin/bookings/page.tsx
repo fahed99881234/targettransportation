@@ -1,0 +1,119 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
+import { adminDb } from "@/lib/supabase";
+import { deleteBooking, updateBooking } from "../actions";
+import { ConfirmButton, StatusSelect } from "./BookingControls";
+
+type Booking = {
+  id: string;
+  created_at: string;
+  name: string | null;
+  phone: string;
+  email: string | null;
+  pickup: string;
+  dropoff: string;
+  travel_date: string | null;
+  travel_time: string | null;
+  passengers: string | null;
+  vehicle: string | null;
+  notes: string | null;
+  source_page: string | null;
+  status: string;
+  admin_notes: string | null;
+};
+
+const tabs = ["all", "new", "confirmed", "completed", "cancelled"] as const;
+const badge: Record<string, string> = {
+  new: "bg-blue-100 text-blue-800",
+  confirmed: "bg-amber-100 text-amber-800",
+  completed: "bg-green-100 text-green-800",
+  cancelled: "bg-slate-200 text-slate-700",
+};
+
+const fmt = (d: string) =>
+  new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" });
+
+export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireAdmin();
+  const { status = "all" } = await searchParams;
+  const db = adminDb();
+
+  let q = db.from("bookings").select("*").order("created_at", { ascending: false }).limit(300);
+  if (status !== "all") q = q.eq("status", status);
+  const [{ data, error }, { data: all }] = await Promise.all([q, db.from("bookings").select("status")]);
+  const bookings = (data ?? []) as Booking[];
+  const counts: Record<string, number> = { all: all?.length ?? 0 };
+  for (const b of all ?? []) counts[b.status] = (counts[b.status] ?? 0) + 1;
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold">Bookings</h1>
+      <nav className="mt-4 flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <Link
+            key={t}
+            href={t === "all" ? "/admin/bookings/" : `/admin/bookings/?status=${t}`}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize ${status === t ? "bg-navy text-white" : "bg-white text-navy hover:bg-cream"}`}
+          >
+            {t} <span className="opacity-60">({counts[t] ?? 0})</span>
+          </Link>
+        ))}
+      </nav>
+
+      {error && <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">Could not load bookings: {error.message}. Did you run supabase/schema.sql?</p>}
+      {!error && bookings.length === 0 && <p className="mt-10 text-center text-ink/60">No bookings here yet.</p>}
+
+      <div className="mt-6 space-y-4">
+        {bookings.map((b) => {
+          const wa = b.phone.replace(/[^\d]/g, "");
+          return (
+            <article key={b.id} className="rounded-2xl bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-lg font-semibold text-navy">
+                    {b.pickup} <span className="text-gold">→</span> {b.dropoff}
+                  </p>
+                  <p className="text-sm text-ink/70">
+                    {b.travel_date ?? "No date"} {b.travel_time ?? ""} · {b.passengers ?? "?"} pax · {b.vehicle ?? "Any vehicle"}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${badge[b.status] ?? ""}`}>{b.status}</span>
+                  <p className="mt-1 text-xs text-ink/50">Received {fmt(b.created_at)}</p>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                <span className="font-medium text-navy">{b.name || "No name"}</span>
+                <a href={`tel:${b.phone}`} className="text-gold-dark hover:underline">{b.phone}</a>
+                {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="font-medium text-green-700 hover:underline">WhatsApp</a>}
+                {b.email && <a href={`mailto:${b.email}`} className="text-gold-dark hover:underline">{b.email}</a>}
+                {b.source_page && <span className="text-xs text-ink/50">from {b.source_page}</span>}
+              </div>
+              {b.notes && <p className="mt-2 rounded-lg bg-cream px-3 py-2 text-sm">{b.notes}</p>}
+
+              <form action={updateBooking} className="mt-4 flex flex-wrap items-end gap-3 border-t border-black/5 pt-4">
+                <input type="hidden" name="id" value={b.id} />
+                <label className="text-xs font-medium text-ink/60">
+                  Status
+                  <StatusSelect defaultValue={b.status} />
+                </label>
+                <label className="min-w-[220px] flex-1 text-xs font-medium text-ink/60">
+                  Internal notes (fare, driver…)
+                  <input name="admin_notes" defaultValue={b.admin_notes ?? ""} className="mt-1 block w-full rounded-lg border border-black/10 px-3 py-2 text-sm text-navy" />
+                </label>
+                <button className="rounded-lg bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-light">Save</button>
+              </form>
+              <form action={deleteBooking} className="mt-2 text-right">
+                <input type="hidden" name="id" value={b.id} />
+                <ConfirmButton message="Delete this booking permanently?" className="text-xs text-red-600 hover:underline">
+                  Delete
+                </ConfirmButton>
+              </form>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

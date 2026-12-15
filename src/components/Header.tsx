@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { mainNav, regions, serviceHref, services, site, waLink } from "@/lib/site";
+import { mainNav, regions, serviceHref, site, waLink, type ServiceLink } from "@/lib/site";
 import { ChevronIcon, FacebookIcon, InstagramIcon, MailIcon, MenuIcon, WhatsAppIcon, XIcon } from "./Icons";
 
-export default function Header() {
+export default function Header({ services }: { services: ServiceLink[] }) {
   const pathname = usePathname();
   // Menu state is keyed by the path, so it closes on navigation.
   const [openAt, setOpenAt] = useState<string | null>(null);

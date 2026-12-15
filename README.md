@@ -13,6 +13,27 @@ npm run build    # production build (all pages are static)
 npm start
 ```
 
+## Backend (Supabase + Resend)
+
+- **Bookings**: the booking form saves each request in Supabase (`bookings` table), emails the team
+  (and the customer, if they gave an email) through Resend, and opens WhatsApp with the details.
+- **Admin panel**: `/admin/` — log in to see bookings and change their status, and to edit
+  service pages and blog posts (rich editor, image upload, SEO fields, FAQs).
+- Without the environment variables the site still works: pages come from `src/content/*.json`
+  and the booking form only opens WhatsApp.
+
+### One-time setup
+
+1. **Supabase**: create a project → SQL Editor → paste `supabase/schema.sql` → Run.
+2. Supabase → Authentication → Users → **Add user** (your admin email + password).
+   Then Authentication → Sign In / Providers → turn **off** "Allow new users to sign up".
+3. **Resend**: Domains → add `targettransportation.co` and add the DNS records it shows in
+   Cloudflare. Then API Keys → create a key.
+4. Copy `.env.example` to `.env.local` and fill in the values. Add the same variables in
+   Vercel → Settings → Environment Variables, then redeploy.
+5. Import the current pages into Supabase once: `npm run seed`
+   (`npm run seed -- --force` overwrites pages that already exist in the database).
+
 ## Where things are
 
 | What | File |
@@ -21,7 +42,10 @@ npm start
 | Service list and Services menu | `src/lib/site.ts` (`services`) |
 | Homepage | `src/app/page.tsx` |
 | About / Services / Contact / Blog pages | `src/app/about`, `services`, `contact`, `blog` |
-| Service pages and blog posts (content) | `src/content/<slug>.json` |
+| Service pages and blog posts (content) | Supabase `pages` table (edit at `/admin/pages/`); fallback `src/content/<slug>.json` |
+| Booking save + emails | `src/app/actions/booking.ts`, `src/lib/email.ts` |
+| Admin panel | `src/app/admin/` |
+| Database schema | `supabase/schema.sql` |
 | Template for service pages and posts | `src/app/[slug]/page.tsx` |
 | Colors and article styles | `src/app/globals.css` |
 | Redirects from old WordPress URLs | `next.config.ts` |
@@ -29,12 +53,8 @@ npm start
 
 ## Add a new service page
 
-1. Create `src/content/<new-slug>.json` (copy an existing one and change `slug`, `title`,
-   `heroTitle`, `heroImage`, `seo`, `html` and `faqs`).
-2. Add `{ slug, name, region }` to `services` in `src/lib/site.ts` so it shows in the menu.
-3. Put its images in `public/wp-content/uploads/...` (or any folder in `public/`).
-
-The page, sitemap entry and SEO tags are generated automatically.
+Admin panel → **Pages & Blog** → **+ New page**. Choose a region under "Show in Services menu"
+to list it in the menu. The page, sitemap entry and SEO tags are generated automatically.
 
 ## Re-import from WordPress
 

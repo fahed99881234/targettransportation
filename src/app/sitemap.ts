@@ -4,8 +4,8 @@ import { site } from "@/lib/site";
 
 const staticRoutes = ["about", "services", "contact", "blog"];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = allPages().map((p) => ({
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pages = (await allPages()).map((p) => ({
     url: `${site.url}/${p.slug}/`,
     lastModified: new Date(p.modified),
     changeFrequency: "monthly" as const,
