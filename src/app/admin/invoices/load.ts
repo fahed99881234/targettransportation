@@ -1,6 +1,6 @@
 import "server-only";
 import QRCode from "qrcode";
-import type { InvoiceDocData } from "@/components/InvoiceDocument";
+import type { InvoiceDocData, ReceiptDocData } from "@/components/InvoiceDocument";
 import { emptyBillTo, itemsFromOption, paymentSummary, zatcaQrPayload, type InvoiceInput, type InvoiceRow, type PaymentRow } from "@/lib/invoice";
 import { headlineOption, routeText, toMajor, tripTypes, type QuotationRow } from "@/lib/quote";
 import { adminDb } from "@/lib/supabase";
@@ -165,6 +165,7 @@ export function invoiceDoc(r: InvoiceRow, payments: PaymentRow[], qrSvg?: string
     terms: r.terms ?? [],
     payments: payments.map((p) => ({ receipt_number: p.receipt_number, kind: p.kind, amount_minor: Number(p.amount_minor), method: p.method, paid_on: p.paid_on })),
     qrSvg,
+    totals: r.status === "draft" ? undefined : { subtotal: Number(r.subtotal_minor), vat: Number(r.vat_minor), total: Number(r.total_minor) },
   };
 }
 
@@ -186,4 +187,29 @@ export function invoiceTotalsByCurrency(rows: (InvoiceRow & { payments: PaymentR
     }
   }
   return by;
+}
+
+/** Data for one receipt; "paid to date" is as it stood when that receipt was made. */
+export function receiptDoc(inv: InvoiceRow, payments: PaymentRow[], idx: number): ReceiptDocData {
+  const p = payments[idx];
+  const upTo = paymentSummary(inv, payments.slice(0, idx + 1));
+  const b = inv.bill_to ?? emptyBillTo();
+  return {
+    kind: p.kind,
+    receiptNumber: p.receipt_number ?? "",
+    paidOn: p.paid_on,
+    amount: Number(p.amount_minor),
+    method: p.method,
+    reference: p.reference ?? "",
+    notes: p.notes ?? "",
+    currency: inv.currency,
+    language: inv.language,
+    payer: b.company ? `${b.name} – ${b.company}` : b.name,
+    payerPhone: b.phone,
+    service: inv.trip || (inv.items ?? []).map((i) => i.description).filter(Boolean).slice(0, 3).join("\n"),
+    invoiceNumber: inv.number ?? "",
+    invoiceTotal: Number(inv.total_minor),
+    totalPaid: upTo.net,
+    invoiceVoid: inv.status === "void",
+  };
 }

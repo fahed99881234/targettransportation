@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { ReceiptDocument } from "@/components/InvoiceDocument";
 import { AutoPrint, FileName, PrintButton } from "@/components/PrintTools";
 import { docSettings } from "@/app/admin/quotations/load";
-import { invoiceFileName, paymentSummary, type InvoiceRow, type PaymentRow } from "@/lib/invoice";
+import { receiptDoc } from "@/app/admin/invoices/load";
+import { invoiceFileName, type InvoiceRow, type PaymentRow } from "@/lib/invoice";
 import { adminDb, hasSupabase } from "@/lib/supabase";
 import { getSettings } from "@/lib/tbms";
 
@@ -27,9 +28,6 @@ export default async function CustomerReceipt({ params, searchParams }: { params
   const payments = (pays ?? []) as PaymentRow[];
   const idx = payments.findIndex((p) => p.receipt_number === receipt);
   if (idx < 0) notFound();
-  const p = payments[idx];
-  // "Total paid to date" as it stood when this receipt was made.
-  const upTo = paymentSummary(inv, payments.slice(0, idx + 1));
   const settings = docSettings(await getSettings());
   const ar = inv.language === "ar";
   const fileName = invoiceFileName("Receipt", receipt, inv.bill_to?.name);
@@ -43,24 +41,7 @@ export default async function CustomerReceipt({ params, searchParams }: { params
         <PrintButton fileName={fileName} label={ar ? "تحميل PDF / طباعة" : "Download PDF / Print"} />
       </div>
       <div className="px-0 pb-12 sm:px-4 print:p-0">
-        <ReceiptDocument
-          settings={settings}
-          data={{
-            kind: p.kind,
-            receiptNumber: receipt,
-            paidOn: p.paid_on,
-            amount: Number(p.amount_minor),
-            method: p.method,
-            reference: p.reference ?? "",
-            notes: p.notes ?? "",
-            currency: inv.currency,
-            language: inv.language,
-            payer: inv.bill_to?.company ? `${inv.bill_to.name} – ${inv.bill_to.company}` : inv.bill_to?.name ?? "",
-            invoiceNumber: inv.number ?? "",
-            invoiceTotal: Number(inv.total_minor),
-            totalPaid: upTo.net,
-          }}
-        />
+        <ReceiptDocument settings={settings} data={receiptDoc(inv, payments, idx)} />
       </div>
     </div>
   );

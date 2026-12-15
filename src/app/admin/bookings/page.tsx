@@ -109,7 +109,10 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                   <Link href={`/admin/quotations/new/?from=${b.id}`} className="rounded-lg bg-gold px-3 py-1.5 font-semibold text-navy hover:bg-gold-dark hover:text-white">Create quotation</Link>
                 )}
                 {(b.status === "confirmed" || b.status === "completed") && (
-                  <Link href={`/admin/invoices/new/?booking=${b.id}`} className="text-navy hover:underline">Create invoice</Link>
+                  <>
+                    <Link href={`/admin/invoices/new/?booking=${b.id}`} className="text-navy hover:underline">Create invoice</Link>
+                    <Link href={`/admin/receipts/new/?booking=${b.id}`} className="text-navy hover:underline">Cash receipt</Link>
+                  </>
                 )}
                 {b.customer_id && <Link href={`/admin/customers/${b.customer_id}/`} className="text-navy hover:underline">Customer profile</Link>}
                 {b.amount_minor && b.currency ? <span className="font-semibold text-navy">{money(b.amount_minor, b.currency as Currency)}</span> : null}

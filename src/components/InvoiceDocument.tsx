@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- printable document */
 // Invoice (A4) and payment receipt, in the same formal style as the quotation.
-import { invoiceTotals, paymentMethods, type BillTo, type InvoiceItem, type PaymentRow } from "@/lib/invoice";
+import { amountInWords, invoiceTotals, paymentMethods, type BillTo, type InvoiceItem, type PaymentRow } from "@/lib/invoice";
 import { currencyDecimals, type Currency } from "@/lib/quote";
 import type { DocSettings } from "./QuoteDocument";
 
@@ -35,17 +35,6 @@ const L = {
     terms: "Terms",
     forCompany: (c: string) => `For ${c}`,
     authorised: "Authorised signature",
-    receipt: "Payment Receipt",
-    refundReceipt: "Refund Receipt",
-    receivedFrom: "Received from",
-    refundedTo: "Refunded to",
-    amountReceived: "Amount received",
-    amountRefunded: "Amount refunded",
-    forInvoice: "For invoice",
-    reference: "Reference",
-    invoiceTotal: "Invoice total",
-    totalPaid: "Total paid to date",
-    thanks: "Thank you for your payment.",
     payDetails: "Payment details",
   },
   ar: {
@@ -78,17 +67,6 @@ const L = {
     terms: "الشروط",
     forCompany: (c: string) => `عن ${c}`,
     authorised: "التوقيع المعتمد",
-    receipt: "سند قبض",
-    refundReceipt: "سند استرداد",
-    receivedFrom: "استلمنا من",
-    refundedTo: "تم الاسترداد إلى",
-    amountReceived: "المبلغ المستلم",
-    amountRefunded: "المبلغ المسترد",
-    forInvoice: "عن الفاتورة",
-    reference: "المرجع",
-    invoiceTotal: "إجمالي الفاتورة",
-    totalPaid: "إجمالي المدفوع حتى تاريخه",
-    thanks: "شكراً لكم.",
     payDetails: "تفاصيل الدفع",
   },
 };
@@ -102,6 +80,19 @@ function day(d: string | null | undefined, lang: "en" | "ar") {
   if (!d) return "—";
   const x = new Date(d.length === 10 ? d + "T12:00:00Z" : d);
   return x.toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Riyadh" });
+}
+
+/** Multi-line text where each line keeps its own direction (dates and English inside Arabic). */
+function Lines({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("\n").map((l, i) => (
+        <span key={i} className="block">
+          <bdi dir={/[؀-ۿ]/.test(l) ? "rtl" : "ltr"}>{l}</bdi>
+        </span>
+      ))}
+    </>
+  );
 }
 
 function Letterhead({ settings, lang }: { settings: DocSettings; lang: "en" | "ar" }) {
@@ -165,6 +156,8 @@ export type InvoiceDocData = {
   payments?: Pick<PaymentRow, "receipt_number" | "kind" | "amount_minor" | "method" | "paid_on">[];
   /** SVG markup of the ZATCA QR code (tax invoices only). */
   qrSvg?: string;
+  /** Stored figures of an issued invoice; they win over the recalculation. */
+  totals?: { subtotal: number; vat: number; total: number };
 };
 
 export function InvoiceDocument({ data, settings }: { data: InvoiceDocData; settings: DocSettings }) {
@@ -173,7 +166,7 @@ export function InvoiceDocument({ data, settings }: { data: InvoiceDocData; sett
   const t = L[lang];
   const brand = settings.brandColor || "#0f172a";
   const cur = data.currency;
-  const tot = invoiceTotals(data.items, data.vatPercent);
+  const tot = { ...invoiceTotals(data.items, data.vatPercent), ...data.totals };
   const isTax = data.vatPercent > 0 && !!settings.taxNumber;
   const title = isTax ? t.taxInvoice : t.invoice;
   const payments = data.payments ?? [];
@@ -228,14 +221,14 @@ export function InvoiceDocument({ data, settings }: { data: InvoiceDocData; sett
           <p className="text-[13px] font-bold text-slate-900"><bdi>{b.name || "—"}</bdi></p>
           {b.company && <p><bdi>{b.company}</bdi></p>}
           {b.address && <p className="text-slate-600"><bdi>{b.address}</bdi></p>}
-          {b.phone && <p className="text-slate-600"><bdi>{b.phone}</bdi></p>}
+          {b.phone && <p className="text-slate-600"><bdi dir="ltr">{b.phone}</bdi></p>}
           {b.email && <p className="text-slate-600">{b.email}</p>}
           {b.vatNumber && <p className="text-slate-600">{t.vatNo}: {b.vatNumber}</p>}
         </div>
         {data.trip && (
           <div>
             <h2 className="mb-2 border-b pb-1 text-[12.5px] font-bold" style={{ color: brand, borderColor: brand }}>{t.trip}</h2>
-            <p className="whitespace-pre-line text-slate-700"><bdi>{data.trip}</bdi></p>
+            <p className="text-slate-700"><Lines text={data.trip} /></p>
           </div>
         )}
       </section>
@@ -365,73 +358,184 @@ export type ReceiptDocData = {
   currency: Currency;
   language: "en" | "ar";
   payer: string;
+  payerPhone?: string;
+  /** What the money was for, e.g. the trip. */
+  service?: string;
   invoiceNumber: string;
   invoiceTotal: number;
   totalPaid: number;
+  invoiceVoid?: boolean;
+};
+
+const R = {
+  en: {
+    title: "Receipt Voucher",
+    titleOther: "سند قبض",
+    refundTitle: "Refund Voucher",
+    refundOther: "سند استرداد",
+    no: "Receipt No.",
+    date: "Date",
+    invoice: "Invoice No.",
+    received: "Amount received",
+    refunded: "Amount refunded",
+    words: "Amount in words",
+    from: "Received from",
+    to: "Refunded to",
+    phone: "Phone",
+    being: "Being payment for",
+    beingRefund: "Refund for",
+    method: "Payment method",
+    reference: "Reference",
+    summary: "Account summary",
+    total: "Invoice total",
+    paid: "Paid to date",
+    balance: "Balance due",
+    full: "Paid in full",
+    voided: "Invoice cancelled",
+    customer: "Customer signature",
+    thanks: "Thank you for your payment.",
+  },
+  ar: {
+    title: "سند قبض",
+    titleOther: "Receipt Voucher",
+    refundTitle: "سند استرداد",
+    refundOther: "Refund Voucher",
+    no: "رقم السند",
+    date: "التاريخ",
+    invoice: "رقم الفاتورة",
+    received: "المبلغ المستلم",
+    refunded: "المبلغ المسترد",
+    words: "المبلغ كتابةً",
+    from: "استلمنا من",
+    to: "تم الاسترداد إلى",
+    phone: "الجوال",
+    being: "وذلك عن",
+    beingRefund: "استرداد عن",
+    method: "طريقة الدفع",
+    reference: "المرجع",
+    summary: "ملخص الحساب",
+    total: "إجمالي الفاتورة",
+    paid: "المدفوع حتى تاريخه",
+    balance: "المبلغ المتبقي",
+    full: "مدفوعة بالكامل",
+    voided: "الفاتورة ملغاة",
+    customer: "توقيع العميل",
+    thanks: "شكراً لكم.",
+  },
 };
 
 export function ReceiptDocument({ data, settings }: { data: ReceiptDocData; settings: DocSettings }) {
   const lang = data.language;
-  const t = L[lang];
+  const t = R[lang];
   const brand = settings.brandColor || "#0f172a";
+  const accent = settings.accentColor || "#dca54a";
   const cur = data.currency;
   const refund = data.kind === "refund";
+  const balance = data.invoiceTotal - data.totalPaid;
+  const full = !refund && !data.invoiceVoid && balance <= 0;
   const rows: [string, React.ReactNode][] = [
-    [refund ? t.refundedTo : t.receivedFrom, <bdi key="p">{data.payer || "—"}</bdi>],
-    [t.forInvoice, <span key="i" dir="ltr">{data.invoiceNumber}</span>],
+    [refund ? t.to : t.from, <bdi key="p" className="text-[13px] font-semibold">{data.payer || "—"}</bdi>],
+    ...(data.payerPhone ? [[t.phone, <bdi key="ph" dir="ltr">{data.payerPhone}</bdi>] as [string, React.ReactNode]] : []),
+    ...(data.service ? [[refund ? t.beingRefund : t.being, <Lines key="s" text={data.service} />] as [string, React.ReactNode]] : []),
     [t.method, paymentMethods[data.method]?.[lang] ?? data.method],
     ...(data.reference ? [[t.reference, <bdi key="r">{data.reference}</bdi>] as [string, React.ReactNode]] : []),
-    [t.invoiceTotal, <span key="t" dir="ltr">{cur} {num(data.invoiceTotal, cur)}</span>],
-    [t.totalPaid, <span key="tp" dir="ltr">{cur} {num(data.totalPaid, cur)}</span>],
-    [t.balance, <span key="b" dir="ltr">{cur} {num(data.invoiceTotal - data.totalPaid, cur)}</span>],
   ];
+
   return (
     <article
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      className="quote-doc mx-auto w-full max-w-[210mm] bg-white px-[12mm] py-[11mm] text-[12px] leading-relaxed text-slate-800 shadow-sm print:p-0 print:shadow-none"
+      className="quote-doc relative mx-auto w-full max-w-[210mm] bg-white px-[12mm] py-[11mm] text-[12px] leading-relaxed text-slate-800 shadow-sm print:p-0 print:shadow-none"
       style={lang === "ar" ? { fontFamily: "var(--font-arabic), sans-serif" } : undefined}
     >
       <Letterhead settings={settings} lang={lang} />
+
       <section className="mt-6 flex flex-wrap items-end justify-between gap-6">
-        <h1 className="text-[26px] font-bold leading-none tracking-tight" style={{ color: brand }}>{refund ? t.refundReceipt : t.receipt}</h1>
+        <div>
+          <h1 className="text-[26px] font-bold leading-none tracking-tight" style={{ color: brand }}>{refund ? t.refundTitle : t.title}</h1>
+          <p className="mt-1.5 text-[12px] text-slate-500">{refund ? t.refundOther : t.titleOther}</p>
+        </div>
         <table className="text-[11.5px]">
           <tbody>
-            <tr>
-              <td className="py-0.5 pe-6 text-slate-500">{t.receiptNo}</td>
-              <td className="py-0.5 text-end font-semibold" dir="ltr">{data.receiptNumber}</td>
-            </tr>
-            <tr>
-              <td className="py-0.5 pe-6 text-slate-500">{t.date}</td>
-              <td className="py-0.5 text-end font-medium">{day(data.paidOn, lang)}</td>
-            </tr>
+            {(
+              [
+                [t.no, <span key="n" dir="ltr" className="font-semibold">{data.receiptNumber}</span>],
+                [t.date, day(data.paidOn, lang)],
+                [t.invoice, <span key="i" dir="ltr">{data.invoiceNumber || "—"}</span>],
+              ] as [string, React.ReactNode][]
+            ).map(([k, v]) => (
+              <tr key={k}>
+                <td className="py-0.5 pe-6 text-slate-500">{k}</td>
+                <td className="py-0.5 text-end font-medium text-slate-900">{v}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </section>
 
-      <section className="mt-6 flex items-center justify-between rounded-md px-5 py-4 text-white" style={{ background: brand }}>
-        <span className="text-[12px] font-semibold uppercase tracking-wide opacity-80">{refund ? t.amountRefunded : t.amountReceived}</span>
-        <span className="text-[24px] font-bold tabular-nums" dir="ltr">{cur} {num(data.amount, cur)}</span>
+      <section className="mt-6 overflow-hidden rounded-md border" style={{ borderColor: brand }}>
+        <div className="flex items-center justify-between px-5 py-4 text-white" style={{ background: brand }}>
+          <span className="text-[12px] font-semibold uppercase tracking-wide opacity-80">{refund ? t.refunded : t.received}</span>
+          <span className="text-[26px] font-bold tabular-nums" dir="ltr">{cur} {num(data.amount, cur)}</span>
+        </div>
+        <p className="px-5 py-2.5 text-[11.5px]" style={{ background: accent + "1f" }}>
+          <span className="text-slate-500">{t.words}: </span>
+          <span className="font-semibold text-slate-900">{amountInWords(data.amount, cur, lang)}</span>
+        </p>
       </section>
 
-      <table className="mt-5 w-full text-[12px]">
-        <tbody>
-          {rows.map(([k, v]) => (
-            <tr key={k} className="border-b border-slate-100">
-              <td className="w-[40%] py-2 text-slate-500">{k}</td>
-              <td className="py-2 font-medium text-slate-900">{v}</td>
-            </tr>
+      <section className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1fr)_230px]">
+        <table className="w-full text-[12px]">
+          <tbody>
+            {rows.map(([k, v]) => (
+              <tr key={k} className="border-b border-slate-100 align-top">
+                <td className="w-[34%] py-2 pe-3 text-slate-500">{k}</td>
+                <td className="py-2 font-medium text-slate-900">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="relative self-start rounded-md border border-slate-200 bg-slate-50/70 px-4 py-3 text-[11.5px]">
+          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide" style={{ color: brand }}>{t.summary}</p>
+          {(
+            [
+              [t.total, data.invoiceTotal],
+              [t.paid, data.totalPaid],
+            ] as [string, number][]
+          ).map(([k, v]) => (
+            <p key={k} className="flex justify-between py-0.5">
+              <span className="text-slate-500">{k}</span>
+              <span className="tabular-nums" dir="ltr">{num(v, cur)}</span>
+            </p>
           ))}
-        </tbody>
-      </table>
-      {data.notes && <p className="mt-3 text-[11px] text-slate-600"><bdi>{data.notes}</bdi></p>}
+          <p className="mt-1 flex justify-between border-t border-slate-300 pt-1 font-bold">
+            <span>{t.balance}</span>
+            <span className="tabular-nums" dir="ltr">{cur} {num(Math.max(0, balance), cur)}</span>
+          </p>
+          {(full || data.invoiceVoid) && (
+            <p
+              className={`mt-3 rotate-[-4deg] rounded border-2 py-1 text-center text-[13px] font-black uppercase tracking-widest ${data.invoiceVoid ? "border-slate-400 text-slate-500" : "border-green-700 text-green-700"}`}
+            >
+              {data.invoiceVoid ? t.voided : t.full}
+            </p>
+          )}
+        </div>
+      </section>
 
-      <section className="mt-10 flex items-end justify-between gap-6">
-        <p className="text-[12px] font-medium text-slate-600">{refund ? "" : t.thanks}</p>
+      {data.notes && <p className="mt-4 text-[11px] text-slate-600"><bdi>{data.notes}</bdi></p>}
+
+      <section className="mt-12 flex flex-wrap items-end justify-between gap-8">
+        <div className="w-56">
+          <div className="h-16 border-b border-slate-400" />
+          <p className="mt-1 text-[11px] text-slate-500">{t.customer}</p>
+        </div>
         <Signature settings={settings} lang={lang} />
       </section>
-      <footer className="mt-8 border-t border-slate-200 pt-2 text-center text-[10px] text-slate-500">
-        <p dir="ltr">{[settings.legalName || settings.displayName, settings.whatsapp && `WhatsApp ${settings.whatsapp}`, settings.email].filter(Boolean).join("  |  ")}</p>
+
+      {!refund && <p className="mt-8 text-center text-[12px] font-medium text-slate-600">{t.thanks}</p>}
+      <footer className="mt-6 border-t border-slate-200 pt-2 text-center text-[10px] text-slate-500">
+        <p dir="ltr">{[settings.legalName || settings.displayName, settings.whatsapp && `WhatsApp ${settings.whatsapp}`, settings.email, settings.website].filter(Boolean).join("  |  ")}</p>
+        <p dir="ltr">{data.receiptNumber}</p>
       </footer>
     </article>
   );

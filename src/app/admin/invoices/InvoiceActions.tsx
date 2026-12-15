@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { paymentMethods } from "@/lib/invoice";
 import { money, riyadhToday, toMajor, toMinor, type Currency } from "@/lib/quote";
 import type { ActionResult } from "../tbms-actions";
-import { emailInvoice, markInvoiceSent, recordPayment, voidInvoice } from "../invoice-actions";
+import { emailInvoice, emailReceipt, markInvoiceSent, markReceiptSent, recordPayment, voidInvoice } from "../invoice-actions";
 
 const btn = "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium disabled:opacity-50";
 const primary = `${btn} bg-navy text-white hover:bg-navy-light`;
@@ -146,5 +146,29 @@ export function PaymentForm({ invoiceId, currency, balance, net, allowPayment }:
         {msg && <span className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</span>}
       </div>
     </form>
+  );
+}
+
+/** PDF, WhatsApp and email buttons for one receipt. */
+export function ReceiptSend({ paymentId, link, whatsappText, phone, email, sentAt }: { paymentId: string; link: string; whatsappText: string; phone: string; email: string; sentAt: string | null }) {
+  const { pending, msg, run } = useRun();
+  const wa = phone.replace(/D/g, "").replace(/^00/, "");
+  const small = "rounded-md px-2 py-1 text-xs font-medium";
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+      <a href={`${link}?print=1`} target="_blank" className={`${small} border border-black/10 text-navy hover:bg-cream`}>PDF</a>
+      {wa && (
+        <a href={`https://wa.me/${wa}?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener" onClick={() => run(() => markReceiptSent(paymentId))} className={`${small} bg-[#25D366] text-white hover:brightness-95`}>
+          WhatsApp
+        </a>
+      )}
+      {email && (
+        <button disabled={pending} onClick={() => confirm(`Email this receipt to ${email}?`) && run(() => emailReceipt(paymentId))} className={`${small} border border-black/10 text-navy hover:bg-cream`}>
+          Email
+        </button>
+      )}
+      {sentAt && <span className="text-[10px] text-ink/45" title={sentAt}>sent ✓</span>}
+      {msg && <span className={`w-full text-end text-[11px] ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</span>}
+    </span>
   );
 }

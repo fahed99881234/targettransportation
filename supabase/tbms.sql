@@ -245,3 +245,6 @@ create table if not exists public.payments (
 create index if not exists payments_invoice_idx on public.payments (invoice_id);
 create index if not exists payments_paid_on_idx on public.payments (paid_on desc);
 alter table public.payments enable row level security;
+
+-- ───────────────────────── Receipts: when a receipt was sent to the customer ─────────────────────────
+alter table public.payments add column if not exists sent_at timestamptz;

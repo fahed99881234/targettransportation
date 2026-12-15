@@ -102,6 +102,9 @@ One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schem
   - **Payments and refunds** get their own receipt numbers (`RCT-…`, `RFD-…`), with method, reference and date. Status (unpaid, partly paid, paid, refunded) and balance are calculated from them. The list shows invoiced, collected, outstanding and overdue totals per currency.
   - Customer link `/i/<token>/` shows the invoice (PDF download) and its receipts (`/i/<token>/r/<receipt>/`). Drafts are never shown to customers.
   - When the company VAT number is set in Settings and VAT > 0, the document is a **Tax Invoice** with the ZATCA phase-1 QR code (seller, VAT no., time, total, VAT). Phase-2 (Fatoora portal) integration is not built.
+- **Receipts** (`/admin/receipts/`): every payment and refund with search, date (today / this month), method and type filters, and totals received, refunded and net per currency and per payment method (cash, bank…). Each receipt can be opened as PDF or sent on WhatsApp or by email.
+  - **New receipt** (`/admin/receipts/new/`, or "Cash receipt" on a booking): for money received without an invoice first. It saves a paid invoice and the receipt together, so the totals stay complete. With VAT, the amount is treated as VAT-inclusive and split.
+  - The receipt voucher (English / Arabic) shows the amount in words ("… Only" / "فقط … لا غير"), what it was for, an account summary with "Paid in full", and customer and company signature lines.
 - **Settings** (`/admin/settings/`): company details, colours, logo, VAT %, validity, default inclusions / terms (English and Arabic), invoice due days and bank details.
 
 Money is stored as integers in minor units (halalas, fils) — see `src/lib/quote.ts`. Every important action is written to `audit_logs`.

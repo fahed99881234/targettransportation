@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InvoiceDocument } from "@/components/InvoiceDocument";
 import { requireAdmin } from "@/lib/auth";
-import { paymentMethods, paymentSummary, payStatusBadge, payStatusLabel, type InvoiceRow, type PaymentRow } from "@/lib/invoice";
+import { paymentMethods, paymentSummary, payStatusBadge, payStatusLabel, receiptWhatsappText, type InvoiceRow, type PaymentRow } from "@/lib/invoice";
 import { money } from "@/lib/quote";
 import { site } from "@/lib/site";
 import { adminDb } from "@/lib/supabase";
@@ -11,7 +11,7 @@ import { deleteDraftInvoice } from "../../invoice-actions";
 import { docSettings } from "../../quotations/load";
 import { fmtDate } from "../../ui";
 import InvoiceEditor from "../InvoiceEditor";
-import { PaymentForm, SendInvoice } from "../InvoiceActions";
+import { PaymentForm, ReceiptSend, SendInvoice } from "../InvoiceActions";
 import { invoiceDoc, invoiceQr, rowToInput } from "../load";
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
@@ -147,7 +147,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                     <span className={`font-semibold tabular-nums ${p.kind === "refund" ? "text-red-700" : "text-green-700"}`}>
                       {p.kind === "refund" ? "−" : "+"}{money(Number(p.amount_minor), inv.currency)}
                     </span>
-                    <a href={`/i/${inv.public_token}/r/${p.receipt_number}/?print=1`} target="_blank" className="text-xs text-gold-dark hover:underline">Receipt PDF</a>
+                    <ReceiptSend
+                      paymentId={p.id}
+                      link={`/i/${inv.public_token}/r/${p.receipt_number}/`}
+                      whatsappText={receiptWhatsappText({ lang: inv.language, name: inv.bill_to.name, receipt: p.receipt_number ?? "", amount: money(Number(p.amount_minor), inv.currency, inv.language), refund: p.kind === "refund", link: `${site.url}/i/${inv.public_token}/r/${p.receipt_number}/`, company: settings.displayName })}
+                      phone={inv.bill_to.phone}
+                      email={inv.bill_to.email}
+                      sentAt={p.sent_at ?? null}
+                    />
                   </span>
                 </li>
               ))}
