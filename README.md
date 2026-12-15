@@ -1,6 +1,6 @@
 # Target Transportation — Next.js site
 
-Next.js (App Router) + TypeScript + Tailwind CSS version of https://targettransportation.co,
+Next.js (App Router) + TypeScript + Tailwind CSS version of https://www.targettransportation.co,
 migrated from WordPress/Elementor. All page URLs are the same as on WordPress (with trailing slash),
 so existing Google rankings and links keep working.
 
@@ -74,4 +74,4 @@ node download.js _images.txt ../web/public
 2. Import it at vercel.com → New Project (framework: Next.js, no settings needed).
 3. In Vercel → Domains, add `targettransportation.co` and `www.targettransportation.co`,
    then change the DNS records at your domain registrar as Vercel shows.
-4. In Google Search Console, submit `https://targettransportation.co/sitemap.xml`.
+4. In Google Search Console, submit `https://www.targettransportation.co/sitemap.xml`.

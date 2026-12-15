@@ -7,9 +7,9 @@ import { allPages, getServices } from "@/lib/content";
 import { canOptimize, regions, serviceHref } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Services - targettransportation.co" },
+  title: { absolute: "Taxi Services in Saudi Arabia & the GCC | Target Transportation" },
   description:
-    "From local city rides to long-distance journeys, Target Transportation provides convenient taxi transportation across Saudi Arabia, Bahrain, Qatar, Kuwait and the UAE.",
+    "All our taxi routes: Bahrain, Qatar, Kuwait and UAE cross-border trips, airport transfers and city rides in Dammam, Khobar, Riyadh, Jeddah and Madinah.",
   alternates: { canonical: "/services/" },
 };
 

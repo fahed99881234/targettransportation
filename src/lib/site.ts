@@ -1,6 +1,6 @@
 export const site = {
   name: "Target Transportation",
-  url: "https://targettransportation.co",
+  url: "https://www.targettransportation.co",
   logo: "/wp-content/uploads/2025/10/log-T-3.png",
   phone: "+966502878792",
   phoneDisplay: "+966 50 287 8792",

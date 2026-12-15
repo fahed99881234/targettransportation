@@ -7,9 +7,9 @@ import { allPosts } from "@/lib/content";
 import { canOptimize } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Blog - targettransportation.co" },
+  title: { absolute: "Travel Guides & Taxi Tips | Target Transportation Blog" },
   description:
-    "Helpful travel tips, transportation guides and the latest updates from Target Transportation to make every journey easier and more comfortable.",
+    "Travel guides for Saudi Arabia, Bahrain and the GCC: border crossings, airport transfers, Umrah journeys, distances and tips for road trips by taxi.",
   alternates: { canonical: "/blog/" },
 };
 

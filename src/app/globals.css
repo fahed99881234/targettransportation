@@ -77,7 +77,7 @@ h1, h2, h3, h4 {
   @apply my-8 h-auto w-full rounded-2xl object-cover shadow-sm;
 }
 .prose-content table {
-  @apply my-6 w-full border-collapse overflow-hidden rounded-xl text-left text-base;
+  @apply my-6 block w-full max-w-full border-collapse overflow-x-auto rounded-xl text-left text-base md:table;
 }
 .prose-content th {
   @apply bg-navy px-4 py-3 font-semibold text-white;

@@ -4,9 +4,9 @@ import CtaBand from "@/components/CtaBand";
 import { CheckIcon, ClockIcon, TagIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
-  title: { absolute: "About - targettransportation.co" },
+  title: { absolute: "About Target Transportation | Private Taxi Company in Al Khobar" },
   description:
-    "Target Transportation is a professional taxi service in Saudi Arabia providing safe, comfortable and on-time transportation: city rides, airport transfers and long-distance trips.",
+    "Target Transportation is an Al Khobar taxi company offering airport transfers, city rides and cross-border trips across Saudi Arabia and the GCC.",
   alternates: { canonical: "/about/" },
 };
 

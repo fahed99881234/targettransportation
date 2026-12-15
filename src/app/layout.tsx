@@ -35,6 +35,7 @@ const businessJsonLd = {
     postalCode: "34445",
     addressCountry: "SA",
   },
+  openingHours: "Mo-Su 00:00-23:59",
   sameAs: [site.facebook, site.instagram],
 };
 

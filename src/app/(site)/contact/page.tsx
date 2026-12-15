@@ -4,9 +4,9 @@ import { ClockIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/compone
 import { site, waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Contact us - targettransportation.co" },
+  title: { absolute: "Contact Target Transportation | Book a Taxi 24/7" },
   description:
-    "Get in touch with Target Transportation. Our team is ready to assist you with bookings, transportation services and any information you need, 24/7.",
+    "Call or WhatsApp +966 50 287 8792 or email info@targettransportation.co to book a taxi or ask a question. We answer 24/7.",
   alternates: { canonical: "/contact/" },
 };
 

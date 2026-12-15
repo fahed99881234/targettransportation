@@ -67,6 +67,17 @@ export default async function ContentPage({ params }: Props) {
     itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: site.url + c.href })),
   };
 
+  const serviceLd = service && {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.name,
+    serviceType: "Private taxi",
+    url: site.url + "/" + slug + "/",
+    description: page.seo.description,
+    areaServed: from && to ? [from, to] : undefined,
+    provider: { "@type": "TaxiService", name: site.name, url: site.url, telephone: site.phone },
+  };
+
   return (
     <>
       {/* Hero */}
@@ -142,6 +153,7 @@ export default async function ContentPage({ params }: Props) {
 
       <CtaBand title={service ? `Book your ${service.name} today` : undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      {serviceLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceLd) }} />}
     </>
   );
 }
