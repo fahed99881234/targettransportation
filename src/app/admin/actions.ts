@@ -20,7 +20,7 @@ export async function signIn(_: string | null, form: FormData): Promise<string |
     await supabase.auth.signOut();
     return "This account is not allowed to use the admin panel.";
   }
-  redirect("/admin/bookings/");
+  redirect("/admin/");
 }
 
 export async function signOut() {

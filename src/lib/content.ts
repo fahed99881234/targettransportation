@@ -46,7 +46,7 @@ export type PageRow = {
 export const CONTENT_TAG = "content";
 
 /** Slugs served by their own route, never by the generic [slug] page. */
-export const reservedSlugs = new Set(["services", "contact", "blog", "about", "admin", "api", "sitemap", "robots", "ar"]);
+export const reservedSlugs = new Set(["services", "contact", "blog", "about", "admin", "api", "sitemap", "robots", "ar", "q"]);
 
 export const rowToPage = (r: PageRow): Page => ({
   slug: r.slug,

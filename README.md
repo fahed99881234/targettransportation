@@ -83,3 +83,20 @@ node download.js _images.txt ../web/public
 3. In Vercel → Domains, add `targettransportation.co` and `www.targettransportation.co`,
    then change the DNS records at your domain registrar as Vercel shows.
 4. In Google Search Console, submit `https://www.targettransportation.co/sitemap.xml`.
+
+## Business admin (quotations, customers, vehicles)
+
+One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schema.sql`). It is safe to run again.
+
+- **Overview** (`/admin/`): real numbers only: new website requests, open quotations, accepted value this month, conversion, upcoming trips, activity.
+- **Quotations** (`/admin/quotations/`): builder with live A4 preview, up to 4 vehicle options per quotation, fare lines (fixed or %), discounts, VAT, internal cost and profit margin (staff only), cross-border section, English or Arabic document.
+  - Status flow: draft → pending approval → approved → sent → viewed → accepted → converted to booking (or rejected / expired / cancelled). Past-validity quotations expire automatically.
+  - Editing a quotation that was already sent saves a new revision; earlier revisions stay viewable.
+  - Customer link `/q/<token>/`: view, download PDF (browser print → Save as PDF), accept or decline. "Viewed" is recorded only when someone other than a logged-in admin opens it. The team gets an email when the customer answers (needs Resend).
+- **Customers** (`/admin/customers/`): CRM profiles with quotation and booking history. Matched by WhatsApp number (digits) or email, so website requests and quotations never create duplicates.
+- **Vehicles** (`/admin/vehicles/`): fleet catalogue (photo, capacity, features). Plates and internal notes never appear on quotations.
+- **Settings** (`/admin/settings/`): company details, colours, logo, VAT %, validity, default inclusions / terms (English and Arabic).
+
+Money is stored as integers in minor units (halalas, fils) — see `src/lib/quote.ts`. Every important action is written to `audit_logs`.
+
+Not built yet: pricing rate cards, drivers and dispatch, invoices and payments, reports export, staff roles (all admins have full access).

@@ -99,3 +99,68 @@ export async function sendBookingEmails(b: BookingEmailData): Promise<{ sent: bo
     return { sent: false, error: e instanceof Error ? e.message : String(e) };
   }
 }
+
+export type QuotationEmailData = {
+  to: string;
+  customerName: string;
+  number: string;
+  route: string;
+  link: string;
+  validUntil: string | null;
+  company: string;
+  whatsapp: string;
+  language: "en" | "ar";
+};
+
+/** Sends the customer a link to their quotation (view, download PDF, accept). */
+export async function sendQuotationEmail(q: QuotationEmailData): Promise<{ sent: boolean; error?: string }> {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!key || !from) return { sent: false, error: "Resend is not configured (RESEND_API_KEY / EMAIL_FROM)" };
+  const ar = q.language === "ar";
+  const wa = q.whatsapp.replace(/[^\d]/g, "");
+  const button = `<a href="${q.link}" style="display:inline-block;background:#dca54a;color:#0f172a;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700">${ar ? "عرض عرض السعر" : "View your quotation"}</a>`;
+  const body = ar
+    ? `<div dir="rtl" style="text-align:right">
+        <p>مرحباً ${esc(q.customerName)}،</p>
+        <p>شكراً لتواصلك معنا. عرض السعر رقم <b>${esc(q.number)}</b> لرحلتك <b>${esc(q.route)}</b> جاهز.</p>
+        ${q.validUntil ? `<p>العرض صالح حتى ${esc(q.validUntil)}.</p>` : ""}
+        <p style="margin:24px 0">${button}</p>
+        <p>يمكنك من الرابط تحميل العرض بصيغة PDF وقبوله مباشرة. للاستفسار تواصل معنا عبر <a href="https://wa.me/${wa}" style="color:#b98330">واتساب</a>.</p>
+      </div>`
+    : `<p>Dear ${esc(q.customerName)},</p>
+       <p>Thank you for contacting us. Your quotation <b>${esc(q.number)}</b> for <b>${esc(q.route)}</b> is ready.</p>
+       ${q.validUntil ? `<p>The offer is valid until ${esc(q.validUntil)}.</p>` : ""}
+       <p style="margin:24px 0">${button}</p>
+       <p>From the link you can download the PDF and accept the offer online. Questions? <a href="https://wa.me/${wa}" style="color:#b98330">WhatsApp us</a>.</p>`;
+  try {
+    const res = await new Resend(key).emails.send({
+      from,
+      to: q.to,
+      subject: ar ? `عرض سعر ${q.number} – ${q.company}` : `Your quotation ${q.number} – ${q.company}`,
+      html: layout(ar ? "عرض السعر" : "Your quotation", body),
+    });
+    if (res.error) return { sent: false, error: res.error.message };
+    return { sent: true };
+  } catch (e) {
+    return { sent: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/** Short alert to the team (BOOKING_NOTIFY_EMAIL), e.g. when a customer accepts a quotation. Never throws. */
+export async function sendTeamAlert(subject: string, lines: [string, string][], link: string): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  const to = (process.env.BOOKING_NOTIFY_EMAIL || site.email).split(",").map((s) => s.trim()).filter(Boolean);
+  if (!key || !from) return;
+  try {
+    await new Resend(key).emails.send({
+      from,
+      to,
+      subject,
+      html: layout(subject, `${table(lines)}<p style="margin-top:20px"><a href="${link}" style="color:#b98330;font-weight:600">Open in admin panel</a></p>`),
+    });
+  } catch (e) {
+    console.error("team alert failed:", e instanceof Error ? e.message : e);
+  }
+}

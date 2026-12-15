@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { adminDb } from "@/lib/supabase";
 import { deleteBooking, updateBooking } from "../actions";
+import { money, type Currency } from "@/lib/quote";
 import { ConfirmButton, StatusSelect } from "./BookingControls";
 
 type Booking = {
@@ -20,6 +21,10 @@ type Booking = {
   source_page: string | null;
   status: string;
   admin_notes: string | null;
+  customer_id?: string | null;
+  quotation_id?: string | null;
+  amount_minor?: number | null;
+  currency?: string | null;
 };
 
 const tabs = ["all", "new", "confirmed", "completed", "cancelled"] as const;
@@ -47,7 +52,12 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Bookings</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Bookings</h1>
+          <p className="mt-1 text-sm text-ink/60">Website requests arrive here as <b>new</b>. Turn them into a quotation, or confirm them directly.</p>
+        </div>
+      </div>
       <nav className="mt-4 flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link
@@ -91,6 +101,16 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                 {b.source_page && <span className="text-xs text-ink/50">from {b.source_page}</span>}
               </div>
               {b.notes && <p className="mt-2 rounded-lg bg-cream px-3 py-2 text-sm">{b.notes}</p>}
+
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                {b.quotation_id ? (
+                  <Link href={`/admin/quotations/${b.quotation_id}/`} className="font-medium text-gold-dark hover:underline">View quotation →</Link>
+                ) : (
+                  <Link href={`/admin/quotations/new/?from=${b.id}`} className="rounded-lg bg-gold px-3 py-1.5 font-semibold text-navy hover:bg-gold-dark hover:text-white">Create quotation</Link>
+                )}
+                {b.customer_id && <Link href={`/admin/customers/${b.customer_id}/`} className="text-navy hover:underline">Customer profile</Link>}
+                {b.amount_minor && b.currency ? <span className="font-semibold text-navy">{money(b.amount_minor, b.currency as Currency)}</span> : null}
+              </div>
 
               <form action={updateBooking} className="mt-4 flex flex-wrap items-end gap-3 border-t border-black/5 pt-4">
                 <input type="hidden" name="id" value={b.id} />

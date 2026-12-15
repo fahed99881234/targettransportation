@@ -2,6 +2,7 @@
 
 import { sendBookingEmails } from "@/lib/email";
 import { adminDb, hasSupabase } from "@/lib/supabase";
+import { findOrCreateCustomer } from "@/lib/tbms";
 
 export type BookingInput = {
   name: string;
@@ -66,6 +67,16 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
       .single();
     if (error) console.error("Booking insert failed:", error.message);
     id = data?.id;
+    // Link the request to a customer profile (same WhatsApp / email = same customer).
+    // Never blocks the booking: if the CRM tables are missing it is simply skipped.
+    if (id) {
+      try {
+        const customer = await findOrCreateCustomer({ name: b.name, phone: b.phone, email: b.email });
+        if (customer) await adminDb().from("bookings").update({ customer_id: customer.id }).eq("id", id);
+      } catch (e) {
+        console.error("Customer link skipped:", e instanceof Error ? e.message : e);
+      }
+    }
   }
 
   const mail = await sendBookingEmails({ ...b, id });

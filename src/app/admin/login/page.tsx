@@ -7,7 +7,7 @@ import LoginForm from "./LoginForm";
 
 export default async function LoginPage() {
   await connection();
-  if (await currentAdmin()) redirect("/admin/bookings/");
+  if (await currentAdmin()) redirect("/admin/");
   return (
     <div className="mx-auto mt-16 max-w-sm">
       <h1 className="text-center text-2xl font-bold">Admin login</h1>

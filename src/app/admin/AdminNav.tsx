@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+const items = [
+  { href: "/admin/", label: "Overview", icon: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
+  { href: "/admin/quotations/", label: "Quotations", icon: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" },
+  { href: "/admin/bookings/", label: "Bookings", icon: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5" },
+  { href: "/admin/customers/", label: "Customers", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-5-5.9" },
+  { href: "/admin/vehicles/", label: "Vehicles", icon: "M3 13l2-6h14l2 6v5H3zM3 13h18M7 18v2M17 18v2M7 15.5h.01M17 15.5h.01" },
+  { href: "/admin/pages/", label: "Website pages", icon: "M4 4h16v16H4zM4 9h16M9 9v11" },
+  { href: "/admin/settings/", label: "Settings", icon: "M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" },
+];
+
+export default function AdminNav({ email, signOut }: { email: string; signOut: () => Promise<void> }) {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const active = (href: string) => (href === "/admin/" ? path === "/admin" || path === "/admin/" : path.startsWith(href.slice(0, -1)));
+
+  const nav = (
+    <nav className="flex flex-col gap-1 px-3">
+      {items.map((it) => (
+        <Link
+          key={it.href}
+          href={it.href}
+          onClick={() => setOpen(false)}
+          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+            active(it.href) ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d={it.icon} />
+          </svg>
+          {it.label}
+        </Link>
+      ))}
+    </nav>
+  );
+
+  const foot = (
+    <div className="border-t border-white/10 px-6 py-4 text-sm">
+      <a href="/" target="_blank" className="block text-white/65 hover:text-white">View website ↗</a>
+      <p className="mt-3 truncate text-xs text-white/45" title={email}>{email}</p>
+      <form action={signOut}>
+        <button className="mt-2 text-white/75 hover:text-white">Log out</button>
+      </form>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-60 flex-col bg-navy text-white lg:flex">
+        <Link href="/admin/" className="px-6 py-6 text-base font-bold tracking-wide">
+          Target <span className="text-gold">Admin</span>
+        </Link>
+        <div className="flex-1 overflow-y-auto">{nav}</div>
+        {foot}
+      </aside>
+
+      {/* Mobile top bar + drawer */}
+      <div className="sticky top-0 z-30 flex items-center justify-between bg-navy px-4 py-3 text-white lg:hidden">
+        <Link href="/admin/" className="font-bold">Target <span className="text-gold">Admin</span></Link>
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu" className="rounded-lg p-2 hover:bg-white/10">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
+        </button>
+      </div>
+      {open && (
+        <div className="fixed inset-0 top-[60px] z-20 flex flex-col bg-navy pt-2 text-white lg:hidden">
+          <div className="flex-1 overflow-y-auto">{nav}</div>
+          {foot}
+        </div>
+      )}
+    </>
+  );
+}
