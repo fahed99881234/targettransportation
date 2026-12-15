@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import QuoteDocument from "@/components/QuoteDocument";
 import { currentAdmin } from "@/lib/auth";
-import { isExpired, openForResponse, rowToDoc, type QuotationRow } from "@/lib/quote";
+import { isExpired, openForResponse, quoteFileName, rowToDoc, type QuotationRow } from "@/lib/quote";
 import { adminDb, hasSupabase } from "@/lib/supabase";
 import { audit, getSettings } from "@/lib/tbms";
 import { docSettings } from "@/app/admin/quotations/load";
-import { PrintButton, AutoPrint, Respond } from "./client";
+import { AutoPrint, FileName, PrintButton, Respond } from "./client";
 
 export const metadata: Metadata = {
   title: { absolute: "Your quotation – Target Transportation" },
@@ -41,6 +41,7 @@ export default async function CustomerQuote({ params, searchParams }: { params: 
 
   const settings = docSettings(await getSettings());
   const ar = q.language === "ar";
+  const fileName = quoteFileName(q.number, q.customers?.name, q.journey) + (q.revision > 0 ? ` rev ${q.revision}` : "");
   const expired = isExpired(q);
   const canRespond = openForResponse.includes(q.status) && !expired;
   const shown = q.options.filter((o) => o.showInPdf);
@@ -58,6 +59,7 @@ export default async function CustomerQuote({ params, searchParams }: { params: 
 
   return (
     <div className="min-h-screen bg-slate-100 print:bg-white" dir={ar ? "rtl" : "ltr"} lang={q.language}>
+      <FileName name={fileName} />
       {print === "1" && <AutoPrint />}
       <div className="no-print mx-auto flex max-w-[210mm] flex-wrap items-center justify-between gap-3 px-4 py-4">
         <p className="text-sm text-slate-600">{ar ? `عرض السعر ${q.number}` : `Quotation ${q.number}`}</p>
@@ -67,7 +69,7 @@ export default async function CustomerQuote({ params, searchParams }: { params: 
               WhatsApp
             </a>
           )}
-          <PrintButton label={ar ? "تحميل PDF / طباعة" : "Download PDF / Print"} />
+          <PrintButton fileName={fileName} label={ar ? "تحميل PDF / طباعة" : "Download PDF / Print"} />
         </div>
       </div>
 

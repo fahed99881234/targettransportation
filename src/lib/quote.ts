@@ -436,3 +436,15 @@ export function rowToDoc(q: QuotationRow, customer: { name: string; company: str
     acceptedOption: q.accepted_option,
   };
 }
+
+/** File name for the saved PDF: "QT-2026-00125 - Michael Smith - Riyadh to Dubai". */
+export function quoteFileName(number: string, customerName: string | null | undefined, j: Partial<Journey> | null | undefined): string {
+  const route = j?.pickupCity && j?.destCity ? `${j.pickupCity} to ${j.destCity}` : "";
+  return [number, customerName?.trim(), route]
+    .filter(Boolean)
+    .join(" - ")
+    .replace(/[\/:*?"<>|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+}
