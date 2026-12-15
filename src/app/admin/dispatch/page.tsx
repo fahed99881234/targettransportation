@@ -36,7 +36,7 @@ type B = {
 };
 
 export default async function DispatchPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("dispatch");
   const sp = await searchParams;
   const today = riyadhToday();
   const day = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;

@@ -11,7 +11,7 @@ import { btnPrimary, Card, fmtDate, inputCls, labelCls, Notice } from "../../ui"
 type Trip = { id: string; travel_date: string | null; travel_time: string | null; pickup: string; dropoff: string; status: BookingStatus; driver_pay_minor: number | null; currency: string | null };
 
 export default async function DriverPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("dispatch");
   const { id } = await params;
   const sp = await searchParams;
   const isNew = id === "new";

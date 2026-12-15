@@ -209,7 +209,7 @@ async function resolveCustomer(c: QuoteInput["customer"], actor: string): Promis
 // ───────────── Quotations ─────────────
 
 export async function saveQuotation(id: string | null, input: QuoteInput): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("quotations");
   const db = adminDb();
   const row = quoteRow(input);
   if (!row.options.length) return { ok: false, error: "Add at least one vehicle option." };
@@ -278,7 +278,7 @@ const transitions: Partial<Record<QuoteStatus, QuoteStatus[]>> = {
 };
 
 export async function setQuotationStatus(id: string, status: QuoteStatus, acceptedOption?: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("quotations");
   if (!quoteStatuses.includes(status)) return { ok: false, error: "Unknown status." };
   const db = adminDb();
   const { data } = await db.from("quotations").select("status, options").eq("id", id).single();
@@ -304,7 +304,7 @@ export async function setQuotationStatus(id: string, status: QuoteStatus, accept
 
 /** Marks the quotation sent (after the staff member shared it on WhatsApp). */
 export async function markQuotationSent(id: string, channel: "whatsapp" | "link"): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("quotations");
   const db = adminDb();
   const { data } = await db.from("quotations").select("status, sent_at").eq("id", id).single();
   if (!data) return { ok: false, error: "Quotation not found." };
@@ -317,7 +317,7 @@ export async function markQuotationSent(id: string, channel: "whatsapp" | "link"
 }
 
 export async function emailQuotation(id: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("quotations");
   const db = adminDb();
   const { data } = await db.from("quotations").select("*, customers(name, email)").eq("id", id).single();
   if (!data) return { ok: false, error: "Quotation not found." };
@@ -347,7 +347,7 @@ export async function emailQuotation(id: string): Promise<ActionResult> {
 }
 
 export async function duplicateQuotation(id: string) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("quotations");
   const db = adminDb();
   const { data } = await db.from("quotations").select("*").eq("id", id).single();
   if (!data) redirect("/admin/quotations/");
@@ -389,7 +389,7 @@ function addDaysIso(days: number) {
 }
 
 export async function deleteQuotation(id: string) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("quotations");
   const db = adminDb();
   const { data } = await db.from("quotations").select("number, status, sent_at").eq("id", id).single();
   if (data && data.status === "draft" && !data.sent_at) {
@@ -401,7 +401,7 @@ export async function deleteQuotation(id: string) {
 
 /** Accepted quotation → confirmed booking (one booking per quotation). */
 export async function convertToBooking(id: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("quotations");
   const db = adminDb();
   const { data } = await db.from("quotations").select("*, customers(name, phone, email)").eq("id", id).single();
   if (!data) return { ok: false, error: "Quotation not found." };
@@ -459,7 +459,7 @@ export async function convertToBooking(id: string): Promise<ActionResult> {
 // ───────────── Customers ─────────────
 
 export async function saveCustomer(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("customers");
   const db = adminDb();
   const id = s(form.get("id"), 40) || null;
   const phone = s(form.get("phone"), 40);
@@ -505,7 +505,7 @@ export async function saveCustomer(form: FormData) {
 }
 
 export async function deleteCustomer(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("customers");
   const id = s(form.get("id"), 40);
   const db = adminDb();
   const { count } = await db.from("quotations").select("id", { count: "exact", head: true }).eq("customer_id", id);
@@ -518,7 +518,7 @@ export async function deleteCustomer(form: FormData) {
 // ───────────── Vehicles ─────────────
 
 export async function saveVehicle(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("vehicles");
   const db = adminDb();
   const id = s(form.get("id"), 40) || null;
   const row = {
@@ -545,7 +545,7 @@ export async function saveVehicle(form: FormData) {
 }
 
 export async function deleteVehicle(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("vehicles");
   const id = s(form.get("id"), 40);
   await adminDb().from("vehicles").delete().eq("id", id);
   await audit(actor, "vehicle.delete", "vehicle", id);
@@ -556,7 +556,7 @@ export async function deleteVehicle(form: FormData) {
 // ───────────── Settings ─────────────
 
 export async function saveSettings(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("settings");
   const lines = (k: string) => s(form.get(k), 5000).split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 30);
   const color = (k: string, d: string) => (/^#[0-9a-f]{6}$/i.test(s(form.get(k), 7)) ? s(form.get(k), 7) : d);
   const cur = s(form.get("defaultCurrency"), 3) as Currency;
@@ -609,7 +609,7 @@ export type CustomerHit = { id: string; code: string | null; name: string; compa
 
 /** Customers matching a name, phone digits, email or code (for the builder's search box). */
 export async function searchCustomers(term: string): Promise<CustomerHit[]> {
-  await requireAdmin();
+  await requireAdmin("quotations");
   const t = s(term, 80).replace(/[%,()]/g, " ").trim();
   if (t.length < 2) return [];
   const digits = phoneDigits(t);
@@ -638,7 +638,7 @@ export async function searchCustomers(term: string): Promise<CustomerHit[]> {
 // ───────────── Pricing (rate cards) ─────────────
 
 export async function saveRate(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("pricing");
   const db = adminDb();
   const id = s(form.get("id"), 40) || null;
   const cur = (currencies as readonly string[]).includes(s(form.get("currency"), 3)) ? (s(form.get("currency"), 3) as Currency) : "SAR";
@@ -674,7 +674,7 @@ export async function saveRate(form: FormData) {
 }
 
 export async function deleteRate(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("pricing");
   const id = s(form.get("id"), 40);
   await adminDb().from("rate_cards").delete().eq("id", id);
   await audit(actor, "rate.delete", "rate", id);
@@ -686,7 +686,7 @@ export type RateSuggestion = { label: string; vehicle: string; amount: number; c
 
 /** Builder: prices from the rate list for this route (and vehicle, if it matches one). */
 export async function lookupRates(q: { from: string; to: string; tripType: string; vehicle: string; vehicleId: string | null }): Promise<RateSuggestion[]> {
-  await requireAdmin();
+  await requireAdmin("quotations");
   const { data } = await adminDb().from("rate_cards").select("*").eq("active", true);
   return matchRates((data ?? []) as RateCard[], {
     from: s(q.from, 300),

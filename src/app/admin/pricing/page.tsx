@@ -8,7 +8,7 @@ import { Card, Notice, PageHeader, SetupNeeded } from "../ui";
 import RateForm from "./RateForm";
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; q?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("pricing");
   const sp = await searchParams;
   const db = adminDb();
   const [{ data, error }, { data: fleet }, settings] = await Promise.all([

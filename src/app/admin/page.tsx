@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { currentStaff, requireAdmin } from "@/lib/auth";
+import { can, roleLabel, type Area } from "@/lib/roles";
 import { headlineOption, isoDaysAgo, money, optionTotals, riyadhToday, routeText, statusBadge, statusLabel, type QuotationRow } from "@/lib/quote";
 import { adminDb } from "@/lib/supabase";
 import { expireOldQuotes } from "@/lib/tbms";
@@ -10,8 +11,11 @@ type QuoteLite = Pick<QuotationRow, "id" | "number" | "status" | "created_at" | 
   customers: { name: string } | null;
 };
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   await requireAdmin();
+  const me = (await currentStaff())!;
+  const { denied } = await searchParams;
+  const may = (a: Area) => can(me.role, a);
   await expireOldQuotes().catch(() => {});
   const db = adminDb();
   const today = riyadhToday();
@@ -62,21 +66,23 @@ export default async function Dashboard() {
   const overdue = owed.reduce((a, [, t]) => a + (t.overdue > 0 ? 1 : 0), 0);
 
   const kpis = [
-    { label: "New website requests", value: String(newReq.count ?? 0), href: "/admin/bookings/?status=new", hint: "Waiting for a quotation" },
-    { label: "Open quotations", value: String(open.length), href: "/admin/quotations/?status=open", hint: "Sent, waiting for the customer" },
+    { area: "bookings" as Area, label: "New website requests", value: String(newReq.count ?? 0), href: "/admin/bookings/?status=new", hint: "Waiting for a quotation" },
+    { area: "quotations" as Area, label: "Open quotations", value: String(open.length), href: "/admin/quotations/?status=open", hint: "Sent, waiting for the customer" },
     {
+      area: "quotations" as Area,
       label: "Accepted this month",
       value: valueByCur.size ? [...valueByCur].map(([c, v]) => money(v, c as QuoteLite["currency"])).join(" + ") : "—",
       href: "/admin/quotations/?status=accepted",
       hint: `${wonThisMonth.length} quotation${wonThisMonth.length === 1 ? "" : "s"}, incl. VAT`,
     },
     {
+      area: "invoices" as Area,
       label: "Unpaid invoices",
       value: owed.length ? owed.map(([c, v]) => money(v.outstanding, c as QuoteLite["currency"])).join(" + ") : "—",
       href: "/admin/invoices/?status=unpaid",
       hint: overdue ? "Some are past the due date" : "Balance still to collect",
     },
-    { label: "Conversion (90 days)", value: conversion === null ? "—" : `${conversion}%`, href: "/admin/quotations/", hint: `${won.length} won of ${decided.length} decided` },
+    { area: "quotations" as Area, label: "Conversion (90 days)", value: conversion === null ? "—" : `${conversion}%`, href: "/admin/quotations/", hint: `${won.length} won of ${decided.length} decided` },
   ];
 
   return (
@@ -86,14 +92,19 @@ export default async function Dashboard() {
         subtitle={new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Riyadh" })}
         actions={
           <>
-            <Link href="/admin/bookings/?status=new" className={btnSecondary}>Website requests</Link>
-            <Link href="/admin/quotations/new/" className={btnGold}>+ New quotation</Link>
+            {may("bookings") && <Link href="/admin/bookings/?status=new" className={btnSecondary}>Website requests</Link>}
+            {may("quotations") && <Link href="/admin/quotations/new/" className={btnGold}>+ New quotation</Link>}
           </>
         }
       />
+      {denied && (
+        <div className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Your role ({roleLabel[me.role]}) cannot open that page. Ask the owner or a manager if you need it.
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {kpis.map((k) => (
+        {kpis.filter((k) => may(k.area)).map((k) => (
           <Link key={k.label} href={k.href} className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm transition hover:border-gold/40">
             <p className="text-xs font-medium uppercase tracking-wider text-ink/55">{k.label}</p>
             <p className="mt-2 text-2xl font-bold text-navy">{k.value}</p>
@@ -103,7 +114,7 @@ export default async function Dashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Card title="Recent quotations" className="xl:col-span-2" actions={<Link href="/admin/quotations/" className="text-sm text-gold-dark hover:underline">All →</Link>}>
+        {may("quotations") && <Card title="Recent quotations" className="xl:col-span-2" actions={<Link href="/admin/quotations/" className="text-sm text-gold-dark hover:underline">All →</Link>}>
           {qs.length === 0 ? (
             <Empty title="No quotations yet" href="/admin/quotations/new/" cta="Create the first quotation">
               Turn a website request into a professional PDF quotation in a few minutes.
@@ -128,7 +139,7 @@ export default async function Dashboard() {
               })}
             </ul>
           )}
-        </Card>
+        </Card>}
 
         <Card title="Upcoming trips" actions={<Link href="/admin/dispatch/" className="text-sm text-gold-dark hover:underline">Dispatch →</Link>}>
           {(upcoming.data ?? []).length === 0 ? (
@@ -149,7 +160,7 @@ export default async function Dashboard() {
         </Card>
       </div>
 
-      <Card title="Recent activity" className="mt-6">
+      {may("staff") && <Card title="Recent activity" className="mt-6">
         {(activity.data ?? []).length === 0 ? (
           <p className="py-4 text-center text-sm text-ink/55">Nothing recorded yet.</p>
         ) : (
@@ -163,7 +174,7 @@ export default async function Dashboard() {
             ))}
           </ul>
         )}
-      </Card>
+      </Card>}
     </div>
   );
 }

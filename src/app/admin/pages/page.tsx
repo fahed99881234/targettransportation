@@ -5,7 +5,7 @@ import { adminDb } from "@/lib/supabase";
 type Row = { slug: string; title: string; nav_title: string; type: string; region: string | null; published: boolean; modified: string };
 
 export default async function PagesList() {
-  await requireAdmin();
+  await requireAdmin("pages");
   const { data, error } = await adminDb()
     .from("pages")
     .select("slug,title,nav_title,type,region,published,modified")

@@ -14,7 +14,7 @@ import QuoteBuilder from "../QuoteBuilder";
 type Row = QuotationRow & { customers: { id: string; code: string | null; name: string; company: string | null; email: string | null; phone: string | null; type: string; blocked: boolean; blocked_reason: string | null; vip: boolean } | null };
 
 export default async function EditQuotation({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireAdmin("quotations");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = adminDb();

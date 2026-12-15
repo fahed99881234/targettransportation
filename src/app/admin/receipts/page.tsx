@@ -14,7 +14,7 @@ type Search = { q?: string; from?: string; to?: string; method?: string; kind?: 
 const isDate = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 export default async function ReceiptsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  await requireAdmin();
+  await requireAdmin("invoices");
   const sp = await searchParams;
   let query = adminDb()
     .from("payments")

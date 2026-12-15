@@ -15,7 +15,7 @@ import { PaymentForm, ReceiptSend, SendInvoice } from "../InvoiceActions";
 import { invoiceDoc, invoiceQr, rowToInput } from "../load";
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireAdmin("invoices");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = adminDb();

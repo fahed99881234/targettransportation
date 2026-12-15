@@ -30,7 +30,7 @@ const groups: Record<string, { label: string; statuses?: QuoteStatus[] }> = {
 type Search = { status?: string; q?: string; from?: string; to?: string; trip?: string; country?: string };
 
 export default async function QuotationsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  await requireAdmin();
+  await requireAdmin("quotations");
   await expireOldQuotes().catch(() => {});
   const sp = await searchParams;
   const status = sp.status && (sp.status in groups || (quoteStatuses as readonly string[]).includes(sp.status)) ? sp.status : "all";

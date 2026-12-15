@@ -7,7 +7,7 @@ import { getSettings } from "@/lib/tbms";
 import { docSettings } from "../../../load";
 
 export default async function RevisionView({ params }: { params: Promise<{ id: string; rev: string }> }) {
-  await requireAdmin();
+  await requireAdmin("quotations");
   const { id, rev } = await params;
   const db = adminDb();
   const { data } = await db.from("quotation_revisions").select("snapshot, created_at").eq("quotation_id", id).eq("revision", Number(rev)).maybeSingle();

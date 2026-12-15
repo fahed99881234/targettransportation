@@ -56,7 +56,7 @@ function clean(i: InvoiceInput) {
 }
 
 export async function saveInvoiceDraft(id: string | null, input: InvoiceInput): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const db = adminDb();
   const row = clean(input);
   if (!row.bill_to.name) return { ok: false, error: "Enter who the invoice is for (Bill to name)." };
@@ -80,7 +80,7 @@ export async function saveInvoiceDraft(id: string | null, input: InvoiceInput): 
 
 /** Draft → issued: gives the invoice its number and date. After this it is a fixed record. */
 export async function issueInvoice(id: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const db = adminDb();
   const { data } = await db.from("invoices").select("status, total_minor, due_date, items").eq("id", id).single();
   if (!data) return { ok: false, error: "Invoice not found." };
@@ -103,7 +103,7 @@ export async function issueInvoice(id: string): Promise<ActionResult> {
 }
 
 export async function voidInvoice(id: string, reason: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const db = adminDb();
   const [{ data: inv }, { data: pays }] = await Promise.all([
     db.from("invoices").select("status, total_minor").eq("id", id).single(),
@@ -122,7 +122,7 @@ export async function voidInvoice(id: string, reason: string): Promise<ActionRes
 }
 
 export async function deleteDraftInvoice(id: string) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const db = adminDb();
   const { data } = await db.from("invoices").select("status").eq("id", id).single();
   if (data?.status === "draft") {
@@ -135,7 +135,7 @@ export async function deleteDraftInvoice(id: string) {
 export type PaymentInput = { kind: "payment" | "refund"; amount: number; method: string; reference: string; paidOn: string; notes: string };
 
 export async function recordPayment(invoiceId: string, p: PaymentInput): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const db = adminDb();
   const [{ data: inv }, { data: pays }] = await Promise.all([
     db.from("invoices").select("status, total_minor, number").eq("id", invoiceId).single(),
@@ -176,14 +176,14 @@ export async function recordPayment(invoiceId: string, p: PaymentInput): Promise
 }
 
 export async function markInvoiceSent(id: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   await adminDb().from("invoices").update({ sent_at: new Date().toISOString() }).eq("id", id);
   await audit(actor, "invoice.send.whatsapp", "invoice", id);
   return { ok: true, id };
 }
 
 export async function emailInvoice(id: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const db = adminDb();
   const { data } = await db.from("invoices").select("*").eq("id", id).single();
   if (!data) return { ok: false, error: "Invoice not found." };
@@ -234,7 +234,7 @@ export type QuickReceiptInput = {
  * in one go, so the books stay complete. Returns the receipt number.
  */
 export async function quickReceipt(i: QuickReceiptInput): Promise<ActionResult & { receipt?: string }> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const db = adminDb();
   const name = s(i.name, 120);
   const service = s(i.service, 1000);
@@ -315,14 +315,14 @@ async function loadReceipt(paymentId: string) {
 }
 
 export async function markReceiptSent(paymentId: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   await adminDb().from("payments").update({ sent_at: new Date().toISOString() }).eq("id", paymentId);
   await audit(actor, "receipt.send.whatsapp", "payment", paymentId);
   return { ok: true };
 }
 
 export async function emailReceipt(paymentId: string): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("invoices");
   const p = await loadReceipt(paymentId);
   if (!p) return { ok: false, error: "Receipt not found." };
   const inv = p.invoices;

@@ -22,7 +22,7 @@ function refresh() {
 // ───────────── Drivers ─────────────
 
 export async function saveDriver(form: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("dispatch");
   const db = adminDb();
   const id = uuid(form.get("id"));
   const status = s(form.get("status"), 10);
@@ -54,7 +54,7 @@ export async function saveDriver(form: FormData) {
 
 /** Deletes a driver with no trips; a driver with trips is kept for the history and marked "left". */
 export async function deleteDriver(id: string) {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("dispatch");
   const db = adminDb();
   const { count } = await db.from("bookings").select("id", { count: "exact", head: true }).eq("driver_id", id);
   if (count) {
@@ -73,7 +73,7 @@ export async function deleteDriver(id: string) {
 export type AssignInput = { driverId: string | null; vehicleId: string | null; instructions: string; driverPay: number | null };
 
 export async function assignTrip(bookingId: string, a: AssignInput): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("dispatch");
   const db = adminDb();
   const { data: b } = await db.from("bookings").select("status, driver_id").eq("id", bookingId).single();
   if (!b) return { ok: false, error: "Booking not found." };
@@ -104,7 +104,7 @@ export async function assignTrip(bookingId: string, a: AssignInput): Promise<Act
 const stamp: Partial<Record<BookingStatus, string>> = { on_the_way: "started_at", picked_up: "picked_up_at", completed: "completed_at" };
 
 export async function setTripStatus(bookingId: string, status: BookingStatus): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("dispatch");
   if (!(bookingStatuses as readonly string[]).includes(status)) return { ok: false, error: "Unknown status." };
   const db = adminDb();
   const { data: b } = await db.from("bookings").select("status, driver_id").eq("id", bookingId).single();
@@ -120,7 +120,7 @@ export async function setTripStatus(bookingId: string, status: BookingStatus): P
 }
 
 export async function markNotified(bookingId: string, who: "driver" | "customer"): Promise<ActionResult> {
-  const actor = await requireAdmin();
+  const actor = await requireAdmin("dispatch");
   await adminDb()
     .from("bookings")
     .update(who === "driver" ? { driver_notified_at: new Date().toISOString() } : { customer_notified_at: new Date().toISOString() })

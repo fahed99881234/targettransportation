@@ -8,7 +8,7 @@ import InvoiceEditor from "../InvoiceEditor";
 import { newInvoiceInput } from "../load";
 
 export default async function NewInvoice({ searchParams }: { searchParams: Promise<{ quotation?: string; booking?: string; customer?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("invoices");
   const sp = await searchParams;
   const check = await adminDb().from("invoices").select("id", { head: true, count: "exact" }).limit(1);
   if (check.error) {

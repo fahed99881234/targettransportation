@@ -7,7 +7,7 @@ import { btnGold, Empty, Notice, PageHeader, SetupNeeded } from "../ui";
 type V = { id: string; name: string; category: string; model_year: string | null; image: string | null; passengers: number; large_bags: number; small_bags: number; features: string[]; plate: string | null; active: boolean };
 
 export default async function VehiclesPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("vehicles");
   const { saved } = await searchParams;
   const { data, error } = await adminDb().from("vehicles").select("*").order("sort_order").order("name");
   if (error) {

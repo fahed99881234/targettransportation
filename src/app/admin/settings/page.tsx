@@ -7,7 +7,7 @@ import ImageField from "../vehicles/[id]/ImageField";
 import SignatureField from "./SignatureField";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("settings");
   const sp = await searchParams;
   const s = await getSettings();
   const f = (name: keyof typeof s, label: string, opts: { type?: string; placeholder?: string; wide?: boolean; hint?: string } = {}) => (

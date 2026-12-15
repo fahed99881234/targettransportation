@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { isAdminEmail, requireAdmin } from "@/lib/auth";
+import { isAdminEmail, requireAdmin, staffRole } from "@/lib/auth";
 import { CONTENT_TAG, reservedSlugs, type Faq } from "@/lib/content";
 import { bookingStatuses } from "@/lib/dispatch";
 import { regions } from "@/lib/site";
@@ -17,10 +17,12 @@ export async function signIn(_: string | null, form: FormData): Promise<string |
   const supabase = await authClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return "Wrong email or password.";
-  if (!isAdminEmail(email)) {
+  if (!isAdminEmail(email) && !(await staffRole(email))) {
     await supabase.auth.signOut();
     return "This account is not allowed to use the admin panel.";
   }
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/admin/login/mfa/");
   redirect("/admin/");
 }
 
@@ -34,7 +36,7 @@ export async function signOut() {
 const statuses: string[] = [...bookingStatuses];
 
 export async function updateBooking(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("bookings");
   const id = String(form.get("id") ?? "");
   const status = String(form.get("status") ?? "");
   const adminNotes = String(form.get("admin_notes") ?? "").slice(0, 2000);
@@ -44,7 +46,7 @@ export async function updateBooking(form: FormData) {
 }
 
 export async function deleteBooking(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("bookings");
   const id = String(form.get("id") ?? "");
   if (id) await adminDb().from("bookings").delete().eq("id", id);
   revalidatePath("/admin/bookings/");
@@ -78,7 +80,7 @@ function refreshSite() {
 }
 
 export async function savePage(originalSlug: string | null, p: PageInput): Promise<SaveResult> {
-  await requireAdmin();
+  await requireAdmin("pages");
   const slug = p.slug.trim().toLowerCase();
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { ok: false, error: "URL slug may only use lowercase letters, numbers and dashes (e.g. riyadh-to-dammam-taxi)." };
   if (reservedSlugs.has(slug)) return { ok: false, error: `"${slug}" is reserved by the website. Choose another URL.` };
@@ -118,7 +120,7 @@ export async function savePage(originalSlug: string | null, p: PageInput): Promi
 }
 
 export async function deletePage(slug: string): Promise<SaveResult> {
-  await requireAdmin();
+  await requireAdmin("pages");
   const { error } = await adminDb().from("pages").delete().eq("slug", slug);
   if (error) return { ok: false, error: error.message };
   refreshSite();

@@ -288,3 +288,39 @@ create index if not exists bookings_travel_date_idx on public.bookings (travel_d
 alter table public.bookings drop constraint if exists bookings_status_check;
 alter table public.bookings add constraint bookings_status_check
   check (status in ('new','confirmed','assigned','on_the_way','picked_up','completed','cancelled','no_show'));
+
+-- ───────────────────────── Expenses ─────────────────────────
+-- Money going out: fuel, tolls, border fees, maintenance, salaries… Driver pay set on a
+-- trip (bookings.driver_pay_minor) is counted in reports by itself; do not enter it here again.
+create table if not exists public.expenses (
+  id           uuid primary key default gen_random_uuid(),
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  created_by   text,
+  spent_on     date not null default (now() at time zone 'Asia/Riyadh')::date,
+  category     text not null default 'other',
+  amount_minor bigint not null check (amount_minor > 0),
+  currency     text not null default 'SAR',
+  vehicle_id   uuid references public.vehicles (id) on delete set null,
+  driver_id    uuid references public.drivers (id) on delete set null,
+  booking_id   uuid references public.bookings (id) on delete set null,
+  paid_to      text,
+  method       text not null default 'cash',
+  reference    text,
+  notes        text
+);
+create index if not exists expenses_spent_on_idx on public.expenses (spent_on desc);
+alter table public.expenses enable row level security;
+
+-- ───────────────────────── Staff and roles ─────────────────────────
+-- Owners are the emails in ADMIN_EMAILS (Vercel). Everyone else who may log in is listed here.
+-- role: manager (everything), sales, accounts, dispatcher. See src/lib/roles.ts.
+create table if not exists public.staff (
+  email       text primary key,             -- lower case, same as the login email
+  created_at  timestamptz not null default now(),
+  created_by  text,
+  name        text not null default '',
+  role        text not null default 'sales' check (role in ('manager','sales','accounts','dispatcher')),
+  active      boolean not null default true
+);
+alter table public.staff enable row level security;

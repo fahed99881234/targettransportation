@@ -41,7 +41,7 @@ const fmt = (d: string) =>
   new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" });
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("bookings");
   const { status = "all" } = await searchParams;
   const db = adminDb();
 

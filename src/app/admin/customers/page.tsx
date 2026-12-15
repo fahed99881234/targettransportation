@@ -8,7 +8,7 @@ import { btnGold, btnSecondary, Empty, fmtDate, inputCls, labelCls, PageHeader, 
 type Row = Customer & { quotations: { count: number }[]; bookings: { count: number }[] };
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string; type?: string; tag?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("customers");
   const sp = await searchParams;
   let query = adminDb().from("customers").select("*, quotations(count), bookings(count)").order("updated_at", { ascending: false }).limit(300);
   const term = (sp.q ?? "").replace(/[%,()]/g, " ").trim();

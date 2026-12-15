@@ -8,7 +8,7 @@ import { PageHeader, SetupNeeded } from "../../ui";
 import QuickReceiptForm, { type QuickReceiptStart } from "../QuickReceiptForm";
 
 export default async function NewReceipt({ searchParams }: { searchParams: Promise<{ booking?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("invoices");
   const sp = await searchParams;
   const db = adminDb();
   const check = await db.from("payments").select("id", { head: true, count: "exact" }).limit(1);

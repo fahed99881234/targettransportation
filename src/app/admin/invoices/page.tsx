@@ -20,7 +20,7 @@ const groups: Record<string, { label: string; match?: (s: PayStatus, overdue: bo
 type Search = { status?: string; q?: string; from?: string; to?: string };
 
 export default async function InvoicesPage({ searchParams }: { searchParams: Promise<Search> }) {
-  await requireAdmin();
+  await requireAdmin("invoices");
   const sp = await searchParams;
   const status = sp.status && sp.status in groups ? sp.status : "all";
   let query = adminDb().from("invoices").select("*, payments(kind, amount_minor)").order("created_at", { ascending: false }).limit(1000);

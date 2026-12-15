@@ -12,7 +12,7 @@ import { btnGold, btnPrimary, Card, fmtDate, inputCls, labelCls, Notice } from "
 type Booking = { id: string; created_at: string; pickup: string; dropoff: string; travel_date: string | null; status: string; vehicle: string | null; amount_minor: number | null; currency: string | null };
 
 export default async function CustomerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("customers");
   const { id } = await params;
   const sp = await searchParams;
   const isNew = id === "new";

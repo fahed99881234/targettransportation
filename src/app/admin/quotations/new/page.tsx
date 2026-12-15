@@ -8,7 +8,7 @@ import { docSettings, loadVehicles, newQuoteInput } from "../load";
 import QuoteBuilder from "../QuoteBuilder";
 
 export default async function NewQuotation({ searchParams }: { searchParams: Promise<{ from?: string; customer?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("quotations");
   const sp = await searchParams;
   const db = adminDb();
   const check = await db.from("quotations").select("id", { head: true, count: "exact" }).limit(1);

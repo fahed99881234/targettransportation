@@ -10,7 +10,7 @@ import { Card, Notice } from "../../ui";
 import RateForm from "../RateForm";
 
 export default async function EditRate({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("pricing");
   const { id } = await params;
   const { error } = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();

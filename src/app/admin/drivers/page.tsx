@@ -8,7 +8,7 @@ import { btnGold, Empty, fmtDate, PageHeader, SetupNeeded } from "../ui";
 const docText = { ok: "valid", soon: "expires soon", expired: "EXPIRED", missing: "not entered" };
 
 export default async function DriversPage({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("dispatch");
   const { all } = await searchParams;
   const db = adminDb();
   const today = riyadhToday();

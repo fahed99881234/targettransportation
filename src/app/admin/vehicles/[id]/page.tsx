@@ -11,7 +11,7 @@ const featureList = ["AC", "Wi-Fi", "Child seat available", "Leather seats", "US
 const categories = ["Sedan", "Business sedan", "SUV", "Premium SUV", "VIP SUV", "Van", "Minibus", "Bus"];
 
 export default async function VehiclePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("vehicles");
   const { id } = await params;
   const { error } = await searchParams;
   const isNew = id === "new";

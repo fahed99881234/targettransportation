@@ -5,7 +5,7 @@ import { adminDb } from "@/lib/supabase";
 import PageEditor from "../PageEditor";
 
 export default async function EditPage({ params }: { params: Promise<{ slug: string }> }) {
-  await requireAdmin();
+  await requireAdmin("pages");
   const { slug } = await params;
   const { data } = await adminDb().from("pages").select("*").eq("slug", slug).maybeSingle();
   if (!data) notFound();

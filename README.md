@@ -107,8 +107,12 @@ One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schem
 - **Receipts** (`/admin/receipts/`): every payment and refund with search, date (today / this month), method and type filters, and totals received, refunded and net per currency and per payment method (cash, bank…). Each receipt can be opened as PDF or sent on WhatsApp or by email.
   - **New receipt** (`/admin/receipts/new/`, or "Cash receipt" on a booking): for money received without an invoice first. It saves a paid invoice and the receipt together, so the totals stay complete. With VAT, the amount is treated as VAT-inclusive and split.
   - The receipt voucher (English / Arabic) shows the amount in words ("… Only" / "فقط … لا غير"), what it was for, an account summary with "Paid in full", and customer and company signature lines.
+- **Expenses** (`/admin/expenses/`): fuel, tolls, border fees, maintenance, salaries… by month, with totals per category, optional vehicle and driver. Driver pay entered on trips (Dispatch) is counted separately and must not be entered again here.
+- **Reports** (`/admin/reports/`): for any dates (this month, last month, this year, last 12 months, custom): profit = sales invoiced (without VAT) − driver pay − expenses, and cash in − out; month by month; top routes, vehicles, drivers, customers; expenses by category; who owes money; trip and quotation counts. CSV downloads (Excel) for invoices, payments, expenses and trips.
+- **Staff & roles** (`/admin/staff/`): owners are the emails in `ADMIN_EMAILS`. Add other people with a role and a first password: **Manager** (everything), **Sales** (quotations, bookings, customers, pricing, vehicles), **Accounts** (invoices, receipts, expenses, reports, customers, bookings), **Dispatcher** (bookings, dispatch, drivers, vehicles). Each page and action checks the role (`src/lib/roles.ts`); the menu shows only what the role may open.
+- **My account** (`/admin/account/`): change password, and turn on **two-step login** (authenticator app, TOTP). After that the 6-digit code is asked after the password. Needs TOTP enabled in Supabase → Authentication → Multi-Factor (on by default).
 - **Settings** (`/admin/settings/`): company details, colours, logo, VAT %, validity, default inclusions / terms (English and Arabic), invoice due days and bank details.
 
 Money is stored as integers in minor units (halalas, fils) — see `src/lib/quote.ts`. Every important action is written to `audit_logs`.
 
-Not built yet: reports export, ZATCA phase-2 e-invoicing, staff roles (all admins have full access).
+Not built yet: ZATCA phase-2 e-invoicing (needs ZATCA onboarding), WhatsApp Business API sending (needs a Meta account and approved templates), PDF files made on the server.
