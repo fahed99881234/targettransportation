@@ -1,10 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import { supabaseAnonKey as anonKey, supabaseServiceKey as serviceKey, supabaseUrl as url } from "./supabase-env";
 
 /** True when the Supabase environment variables are set. */
 export const hasSupabase = Boolean(url && anonKey && serviceKey);

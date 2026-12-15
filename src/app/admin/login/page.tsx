@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { currentAdmin } from "@/lib/auth";
 import { hasSupabase } from "@/lib/supabase";
+import { missingSupabaseVars } from "@/lib/supabase-env";
 import LoginForm from "./LoginForm";
 
 export default async function LoginPage() {
@@ -13,9 +14,15 @@ export default async function LoginPage() {
       {hasSupabase ? (
         <LoginForm />
       ) : (
-        <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-          Supabase is not configured yet. Add the environment variables from <code>.env.example</code> and restart the site.
-        </p>
+        <div className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+          <p>Supabase is not configured on this deployment. Missing:</p>
+          <ul className="mt-2 list-disc ps-5">
+            {missingSupabaseVars().map((m) => (
+              <li key={m}><code>{m}</code></li>
+            ))}
+          </ul>
+          <p className="mt-2">Add them in Vercel → Settings → Environment Variables (Production), then redeploy.</p>
+        </div>
       )}
     </div>
   );
