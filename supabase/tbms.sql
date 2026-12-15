@@ -164,3 +164,26 @@ create table if not exists public.audit_logs (
 );
 create index if not exists audit_logs_entity_idx on public.audit_logs (entity, entity_id, created_at desc);
 alter table public.audit_logs enable row level security;
+
+-- ───────────────────────── Rate cards (route prices) ─────────────────────────
+-- One row = the price for one route, one vehicle and one trip type.
+-- from_places / to_places hold comma-separated names that count as that place,
+-- e.g. "Khobar, Al Khobar, الخبر". Used to price website requests automatically.
+create table if not exists public.rate_cards (
+  id            uuid primary key default gen_random_uuid(),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  from_places   text not null,
+  to_places     text not null,
+  both_ways     boolean not null default true,   -- same price in the opposite direction
+  vehicle_id    uuid references public.vehicles (id) on delete set null,
+  vehicle_label text not null default '',        -- e.g. GMC Yukon (matches the website form choice)
+  trip_type     text not null default 'one_way' check (trip_type in ('one_way','round_trip')),
+  currency      text not null default 'SAR',
+  price_minor   bigint not null check (price_minor >= 0),
+  cost_minor    bigint not null default 0,       -- internal cost, staff only
+  notes         text,
+  active        boolean not null default true
+);
+create index if not exists rate_cards_active_idx on public.rate_cards (active);
+alter table public.rate_cards enable row level security;

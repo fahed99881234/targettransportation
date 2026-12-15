@@ -2,6 +2,7 @@
 
 import { sendBookingEmails } from "@/lib/email";
 import { adminDb, hasSupabase } from "@/lib/supabase";
+import { draftQuoteFromRequest, type AutoQuote } from "@/lib/autoquote";
 import { findOrCreateCustomer } from "@/lib/tbms";
 
 export type BookingInput = {
@@ -47,6 +48,7 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
   if (b.date && !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) b.date = "";
 
   let id: string | undefined;
+  let quote: AutoQuote | null = null;
   if (hasSupabase) {
     const { data, error } = await adminDb()
       .from("bookings")
@@ -76,10 +78,16 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
       } catch (e) {
         console.error("Customer link skipped:", e instanceof Error ? e.message : e);
       }
+      // Draft quotation for staff to check (never sent automatically).
+      try {
+        quote = await draftQuoteFromRequest(id);
+      } catch (e) {
+        console.error("Auto quotation skipped:", e instanceof Error ? e.message : e);
+      }
     }
   }
 
-  const mail = await sendBookingEmails({ ...b, id });
+  const mail = await sendBookingEmails({ ...b, id, quote });
   if (!mail.sent) console.error("Booking email not sent:", mail.error);
 
   return { ok: true };

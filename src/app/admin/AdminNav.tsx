@@ -9,6 +9,7 @@ const items = [
   { href: "/admin/quotations/", label: "Quotations", icon: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" },
   { href: "/admin/bookings/", label: "Bookings", icon: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5" },
   { href: "/admin/customers/", label: "Customers", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-5-5.9" },
+  { href: "/admin/pricing/", label: "Pricing", icon: "M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" },
   { href: "/admin/vehicles/", label: "Vehicles", icon: "M3 13l2-6h14l2 6v5H3zM3 13h18M7 18v2M17 18v2M7 15.5h.01M17 15.5h.01" },
   { href: "/admin/pages/", label: "Website pages", icon: "M4 4h16v16H4zM4 9h16M9 9v11" },
   { href: "/admin/settings/", label: "Settings", icon: "M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" },

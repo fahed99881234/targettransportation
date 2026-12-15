@@ -95,8 +95,10 @@ One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schem
   - Customer link `/q/<token>/`: view, download PDF (browser print → Save as PDF), accept or decline. "Viewed" is recorded only when someone other than a logged-in admin opens it. The team gets an email when the customer answers (needs Resend).
 - **Customers** (`/admin/customers/`): CRM profiles with quotation and booking history. Matched by WhatsApp number (digits) or email, so website requests and quotations never create duplicates.
 - **Vehicles** (`/admin/vehicles/`): fleet catalogue (photo, capacity, features). Plates and internal notes never appear on quotations.
+- **Pricing** (`/admin/pricing/`): rate list with the price per route, vehicle and trip type, plus internal cost and margin. Place names take comma-separated spellings (English and Arabic); "both directions" reuses the price for the return route. The builder's "Price from rate list" button fills a vehicle option from here.
+- **Automatic drafts**: every website booking request becomes a **draft** quotation (customer, route, date, passengers, vehicle, cross-border guess), priced from the rate list when the route is there. The team email links to it. Drafts are never sent automatically; switch this off under Settings.
 - **Settings** (`/admin/settings/`): company details, colours, logo, VAT %, validity, default inclusions / terms (English and Arabic).
 
 Money is stored as integers in minor units (halalas, fils) — see `src/lib/quote.ts`. Every important action is written to `audit_logs`.
 
-Not built yet: pricing rate cards, drivers and dispatch, invoices and payments, reports export, staff roles (all admins have full access).
+Not built yet: drivers and dispatch, invoices and payments, reports export, staff roles (all admins have full access).

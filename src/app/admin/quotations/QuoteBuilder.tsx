@@ -24,7 +24,7 @@ import {
   type QuoteInput,
   type VehicleOption,
 } from "@/lib/quote";
-import { saveQuotation, searchCustomers, type CustomerHit } from "../tbms-actions";
+import { lookupRates, saveQuotation, searchCustomers, type CustomerHit, type RateSuggestion } from "../tbms-actions";
 import { uploadImage } from "../actions";
 import type { BuilderSettings } from "./load";
 
@@ -337,6 +337,11 @@ export default function QuoteBuilder({ id, number, revision, issued, locked, ini
                   currency={q.currency}
                   vat={Number(q.vatPercent) || 0}
                   minMargin={settings.minMarginPercent}
+                  route={{
+                    from: [q.journey.pickupAddress, q.journey.pickupCity, q.journey.pickupCountry].filter(Boolean).join(", "),
+                    to: [q.journey.destAddress, q.journey.destCity, q.journey.destCountry].filter(Boolean).join(", "),
+                    tripType: q.tripType,
+                  }}
                   vehicles={vehicles}
                   set={(patch) => setOption(o.id, patch)}
                   remove={() => update({ options: q.options.filter((x) => x.id !== o.id) })}
@@ -547,6 +552,7 @@ function OptionEditor({
   currency,
   vat,
   minMargin,
+  route,
   vehicles,
   set,
   remove,
@@ -558,6 +564,7 @@ function OptionEditor({
   currency: Currency;
   vat: number;
   minMargin: number;
+  route: { from: string; to: string; tripType: string };
   vehicles: CatalogVehicle[];
   set: (p: Partial<VehicleOption>) => void;
   remove: () => void;
@@ -565,6 +572,23 @@ function OptionEditor({
 }) {
   const t = optionTotals(o, vat);
   const [uploading, setUploading] = useState(false);
+  const [rates, setRates] = useState<RateSuggestion[] | null>(null);
+  const [looking, startLookup] = useTransition();
+  const applyRate = (r: RateSuggestion) => {
+    const base = o.lines.find((l) => l.kind === "base");
+    const lines = base
+      ? o.lines.map((l) => (l.id === base.id ? { ...l, amount: r.amount, qty: undefined, percent: undefined } : l))
+      : [{ id: uid(), kind: "base" as const, label: lineKinds.base, amount: r.amount }, ...o.lines];
+    set({ lines, internalCost: r.cost || o.internalCost });
+    setRates(null);
+  };
+  const findRate = () =>
+    startLookup(async () => {
+      const found = await lookupRates({ ...route, vehicle: o.vehicleName || o.category, vehicleId: o.vehicleId ?? null });
+      const same = found.filter((r) => r.currency === currency);
+      if (same.length === 1) applyRate(same[0]);
+      else setRates(found);
+    });
   const lowMargin = t.margin !== null && o.internalCost > 0 && t.margin * 100 < minMargin;
   const loss = o.internalCost > 0 && t.profit < 0;
   const setLine = (lid: string, p: Partial<FareLine>) => set({ lines: o.lines.map((l) => (l.id === lid ? { ...l, ...p } : l)) });
@@ -739,6 +763,28 @@ function OptionEditor({
             ))}
           </tbody>
         </table>
+        <div className="mt-3 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">
+          <button type="button" onClick={findRate} disabled={looking} className="font-semibold underline-offset-2 hover:underline disabled:opacity-50">
+            {looking ? "Looking up…" : "↻ Price from rate list"}
+          </button>
+          {rates && rates.length === 0 && <span className="ms-2">No price for this route{o.vehicleName ? " and vehicle" : ""} in Pricing.</span>}
+          {rates && rates.length > 0 && (
+            <span className="ms-2 inline-flex flex-wrap gap-2">
+              {rates.map((r, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  disabled={r.currency !== currency}
+                  onClick={() => applyRate(r)}
+                  title={r.currency !== currency ? `Price is in ${r.currency}; change the quotation currency first` : r.note ?? ""}
+                  className="rounded-full border border-sky-200 bg-white px-2.5 py-0.5 hover:bg-sky-100 disabled:opacity-50"
+                >
+                  {r.vehicle}: {money(r.amount, r.currency as Currency)}
+                </button>
+              ))}
+            </span>
+          )}
+        </div>
         <div className="mt-2 flex flex-wrap gap-2">
           {(["return", "stop", "waiting", "child_seat", "night", "border", "discount"] as LineKind[]).map((k) => (
             <button

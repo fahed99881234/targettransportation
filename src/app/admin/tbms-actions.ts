@@ -14,6 +14,7 @@ import {
   phoneDigits,
   quoteStatuses,
   routeText,
+  toMinor,
   tripTypes,
   vehicleArrangements,
   type CrossBorder,
@@ -25,6 +26,7 @@ import {
   type QuotationRow,
   type VehicleOption,
 } from "@/lib/quote";
+import { matchRates, type RateCard } from "@/lib/rates";
 import { site } from "@/lib/site";
 import { adminDb } from "@/lib/supabase";
 import { audit, customerTypes, defaultSettings, findCustomer, findOrCreateCustomer, getSettings, nextNumber, type CompanySettings } from "@/lib/tbms";
@@ -570,6 +572,7 @@ export async function saveSettings(form: FormData) {
     vatPercent: Math.min(100, Math.max(0, Number(form.get("vatPercent")) || 0)),
     validityDays: n(form.get("validityDays"), 1, 365),
     minMarginPercent: Math.min(100, Math.max(0, Number(form.get("minMarginPercent")) || 0)),
+    autoDraft: form.get("autoDraft") === "on",
     inclusions: lines("inclusions"),
     exclusions: lines("exclusions"),
     terms: lines("terms"),
@@ -616,5 +619,74 @@ export async function searchCustomers(term: string): Promise<CustomerHit[]> {
     blocked: c.blocked,
     vip: c.vip,
     quotes: (c.quotations as unknown as { count: number }[])?.[0]?.count ?? 0,
+  }));
+}
+
+// ───────────── Pricing (rate cards) ─────────────
+
+export async function saveRate(form: FormData) {
+  const actor = await requireAdmin();
+  const db = adminDb();
+  const id = s(form.get("id"), 40) || null;
+  const cur = (currencies as readonly string[]).includes(s(form.get("currency"), 3)) ? (s(form.get("currency"), 3) as Currency) : "SAR";
+  const vehicleId = s(form.get("vehicle_id"), 40) || null;
+  let label = s(form.get("vehicle_label"), 80);
+  if (!label && vehicleId) {
+    const { data } = await db.from("vehicles").select("name").eq("id", vehicleId).maybeSingle();
+    label = data?.name ?? "";
+  }
+  const row = {
+    from_places: s(form.get("from_places"), 300),
+    to_places: s(form.get("to_places"), 300),
+    both_ways: form.get("both_ways") === "on",
+    vehicle_id: vehicleId,
+    vehicle_label: label,
+    trip_type: form.get("trip_type") === "round_trip" ? "round_trip" : "one_way",
+    currency: cur,
+    price_minor: toMinor(s(form.get("price"), 20), cur),
+    cost_minor: toMinor(s(form.get("cost"), 20) || "0", cur),
+    notes: s(form.get("notes"), 500) || null,
+    active: form.get("active") === "on",
+    updated_at: new Date().toISOString(),
+  };
+  const back = (msg: string) => redirect(`/admin/pricing/${id ? id + "/" : ""}?error=${encodeURIComponent(msg)}`);
+  if (!row.from_places || !row.to_places) back("Enter both the From and To places.");
+  if (!row.vehicle_label) back("Choose a vehicle or type the vehicle name.");
+  if (row.price_minor <= 0) back("Enter the price.");
+  const res = id ? await db.from("rate_cards").update(row).eq("id", id).select("id").single() : await db.from("rate_cards").insert(row).select("id").single();
+  if (res.error) back(res.error.message + (res.error.message.includes("rate_cards") ? " — run supabase/tbms.sql again." : ""));
+  await audit(actor, id ? "rate.update" : "rate.create", "rate", res.data!.id, { from: row.from_places, to: row.to_places, vehicle: row.vehicle_label, price: row.price_minor });
+  revalidatePath("/admin/pricing/");
+  redirect("/admin/pricing/?saved=1");
+}
+
+export async function deleteRate(form: FormData) {
+  const actor = await requireAdmin();
+  const id = s(form.get("id"), 40);
+  await adminDb().from("rate_cards").delete().eq("id", id);
+  await audit(actor, "rate.delete", "rate", id);
+  revalidatePath("/admin/pricing/");
+  redirect("/admin/pricing/");
+}
+
+export type RateSuggestion = { label: string; vehicle: string; amount: number; cost: number; currency: string; note: string | null };
+
+/** Builder: prices from the rate list for this route (and vehicle, if it matches one). */
+export async function lookupRates(q: { from: string; to: string; tripType: string; vehicle: string; vehicleId: string | null }): Promise<RateSuggestion[]> {
+  await requireAdmin();
+  const { data } = await adminDb().from("rate_cards").select("*").eq("active", true);
+  return matchRates((data ?? []) as RateCard[], {
+    from: s(q.from, 300),
+    to: s(q.to, 300),
+    tripType: q.tripType === "round_trip" ? "round_trip" : "one_way",
+    vehicle: s(q.vehicle, 120),
+    vehicleId: q.vehicleId,
+  }).map((m) => ({
+    label: `${m.rate.from_places.split(",")[0]} → ${m.rate.to_places.split(",")[0]}`,
+    vehicle: m.rate.vehicle_label,
+    amount: Number(m.rate.price_minor),
+    cost: Number(m.rate.cost_minor),
+    currency: m.rate.currency,
+    note: m.rate.notes,
   }));
 }

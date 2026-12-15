@@ -3,6 +3,7 @@ import { site, waLink } from "./site";
 
 export type BookingEmailData = {
   id?: string;
+  quote?: { id: string; number: string; priced: boolean } | null;
   name: string;
   phone: string;
   email: string;
@@ -75,6 +76,7 @@ export async function sendBookingEmails(b: BookingEmailData): Promise<{ sent: bo
           ${phoneDigits ? `<a href="https://wa.me/${phoneDigits}" style="background:#25D366;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:600">WhatsApp customer</a>` : ""}
           <a href="${site.url}/admin/bookings/" style="margin-left:8px;color:#b98330;font-weight:600">Open admin panel</a>
         </p>
+        ${b.quote ? `<p style="margin-top:16px;background:#faf5e5;padding:12px 14px;border-radius:10px">Draft quotation <b>${esc(b.quote.number)}</b> is ready ${b.quote.priced ? "with the price from your rate list" : "<b>without a price</b> (route not in the rate list)"}. <a href="${site.url}/admin/quotations/${b.quote.id}/" style="color:#b98330;font-weight:600">Check and send it →</a></p>` : ""}
         <p style="font-size:12px;color:#999">From page: ${esc(b.sourcePage || "/")}</p>`
       ),
     });

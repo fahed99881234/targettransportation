@@ -149,6 +149,7 @@ export default async function QuotationsPage({ searchParams }: { searchParams: P
                         {r.number}
                       </Link>
                       {r.revision > 0 && <span className="ms-1 text-xs text-ink/45">rev {r.revision}</span>}
+                      {r.created_by === "website" && <span className="mt-0.5 block w-fit rounded bg-sky-100 px-1.5 text-[10px] font-semibold text-sky-800">From website</span>}
                     </td>
                     <td className="px-4 py-3">
                       <span className="block font-medium text-navy">{r.customers?.name ?? "—"}</span>

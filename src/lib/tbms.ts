@@ -25,6 +25,7 @@ export type CompanySettings = {
   vatPercent: number; // 0 = no VAT line on quotations
   validityDays: number;
   minMarginPercent: number; // warn below this profit margin
+  autoDraft: boolean; // website requests become draft quotations automatically
   inclusions: string[];
   exclusions: string[];
   terms: string[];
@@ -54,6 +55,7 @@ export const defaultSettings: CompanySettings = {
   vatPercent: 0,
   validityDays: 7,
   minMarginPercent: 15,
+  autoDraft: true,
   inclusions: ["Private door-to-door transfer", "Professional driver", "Fuel", "No sharing with other passengers"],
   exclusions: [],
   terms: [

@@ -76,6 +76,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             {f("vatPercent", "VAT %", { type: "number", hint: "0 = no VAT line. Set 15 only if the company is VAT registered." })}
             {f("minMarginPercent", "Warn below profit margin %", { type: "number" })}
           </div>
+          <label className="mt-4 flex items-start gap-3 rounded-xl bg-slate-50 p-3 text-sm text-navy">
+            <input type="checkbox" name="autoDraft" defaultChecked={s.autoDraft} className="mt-1" />
+            <span>
+              <b>Automatic draft quotations.</b> Every booking request from the website becomes a draft quotation, filled with the customer, route, date and vehicle. The price is taken from the Pricing rate list when the route is there. Drafts are never sent to the customer until you approve and send them.
+            </span>
+          </label>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className={labelCls}>
               Included services (one per line)
