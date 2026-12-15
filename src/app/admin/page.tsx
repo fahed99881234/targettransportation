@@ -22,7 +22,7 @@ export default async function Dashboard() {
     db
       .from("bookings")
       .select("id, name, pickup, dropoff, travel_date, travel_time, vehicle")
-      .eq("status", "confirmed")
+      .in("status", ["confirmed", "assigned", "on_the_way", "picked_up"])
       .gte("travel_date", today)
       .order("travel_date")
       .limit(8),
@@ -130,7 +130,7 @@ export default async function Dashboard() {
           )}
         </Card>
 
-        <Card title="Upcoming trips" actions={<Link href="/admin/bookings/?status=confirmed" className="text-sm text-gold-dark hover:underline">All →</Link>}>
+        <Card title="Upcoming trips" actions={<Link href="/admin/dispatch/" className="text-sm text-gold-dark hover:underline">Dispatch →</Link>}>
           {(upcoming.data ?? []).length === 0 ? (
             <p className="py-6 text-center text-sm text-ink/55">No confirmed trips coming up.</p>
           ) : (

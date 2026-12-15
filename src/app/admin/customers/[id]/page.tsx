@@ -44,7 +44,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
 
   const value = new Map<string, number>();
   for (const b of bookings) if (b.amount_minor && b.currency && b.status !== "cancelled") value.set(b.currency, (value.get(b.currency) ?? 0) + b.amount_minor);
-  const lastTrip = bookings.find((b) => b.status === "completed" || b.status === "confirmed");
+  const lastTrip = bookings.find((b) => ["completed", "confirmed", "assigned", "on_the_way", "picked_up"].includes(b.status));
   const vehicleCounts = new Map<string, number>();
   for (const b of bookings) if (b.vehicle) vehicleCounts.set(b.vehicle, (vehicleCounts.get(b.vehicle) ?? 0) + 1);
   const preferred = [...vehicleCounts].sort((a, b) => b[1] - a[1])[0]?.[0];

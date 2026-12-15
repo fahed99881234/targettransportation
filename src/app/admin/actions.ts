@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdminEmail, requireAdmin } from "@/lib/auth";
 import { CONTENT_TAG, reservedSlugs, type Faq } from "@/lib/content";
+import { bookingStatuses } from "@/lib/dispatch";
 import { regions } from "@/lib/site";
 import { adminDb, authClient, hasSupabase } from "@/lib/supabase";
 
@@ -30,7 +31,7 @@ export async function signOut() {
 
 // ───────────── Bookings ─────────────
 
-const statuses = ["new", "confirmed", "completed", "cancelled"];
+const statuses: string[] = [...bookingStatuses];
 
 export async function updateBooking(form: FormData) {
   await requireAdmin();

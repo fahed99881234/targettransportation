@@ -4,6 +4,7 @@ import { adminDb } from "@/lib/supabase";
 import { deleteBooking, updateBooking } from "../actions";
 import { money, type Currency } from "@/lib/quote";
 import { ConfirmButton, StatusSelect } from "./BookingControls";
+import { activeStatuses, bookingStatusBadge, bookingStatusLabel, type BookingStatus } from "@/lib/dispatch";
 
 type Booking = {
   id: string;
@@ -25,14 +26,15 @@ type Booking = {
   quotation_id?: string | null;
   amount_minor?: number | null;
   currency?: string | null;
+  driver_id?: string | null;
 };
 
-const tabs = ["all", "new", "confirmed", "completed", "cancelled"] as const;
-const badge: Record<string, string> = {
-  new: "bg-blue-100 text-blue-800",
-  confirmed: "bg-amber-100 text-amber-800",
-  completed: "bg-green-100 text-green-800",
-  cancelled: "bg-slate-200 text-slate-700",
+const tabs: Record<string, { label: string; statuses?: BookingStatus[] }> = {
+  all: { label: "All" },
+  new: { label: "New requests", statuses: ["new"] },
+  active: { label: "Upcoming trips", statuses: activeStatuses },
+  completed: { label: "Completed", statuses: ["completed"] },
+  cancelled: { label: "Cancelled / no show", statuses: ["cancelled", "no_show"] },
 };
 
 const fmt = (d: string) =>
@@ -44,28 +46,30 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const db = adminDb();
 
   let q = db.from("bookings").select("*").order("created_at", { ascending: false }).limit(300);
-  if (status !== "all") q = q.eq("status", status);
-  const [{ data, error }, { data: all }] = await Promise.all([q, db.from("bookings").select("status")]);
+  const set = tabs[status]?.statuses ?? (status === "confirmed" ? (["confirmed"] as BookingStatus[]) : null);
+  if (set) q = q.in("status", set);
+  const [{ data, error }, { data: all }, { data: drv }] = await Promise.all([q, db.from("bookings").select("status"), db.from("drivers").select("id, name")]);
   const bookings = (data ?? []) as Booking[];
+  const driverName = new Map((drv ?? []).map((d) => [d.id, d.name as string]));
   const counts: Record<string, number> = { all: all?.length ?? 0 };
-  for (const b of all ?? []) counts[b.status] = (counts[b.status] ?? 0) + 1;
+  for (const [k, tab] of Object.entries(tabs)) if (tab.statuses) counts[k] = (all ?? []).filter((b) => (tab.statuses as string[]).includes(b.status)).length;
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Bookings</h1>
-          <p className="mt-1 text-sm text-ink/60">Website requests arrive here as <b>new</b>. Turn them into a quotation, or confirm them directly.</p>
+          <p className="mt-1 text-sm text-ink/60">Website requests arrive here as <b>new</b>. Turn them into a quotation, or confirm them directly. Confirmed trips get their driver on the <Link href="/admin/dispatch/" className="text-gold-dark hover:underline">dispatch board</Link>.</p>
         </div>
       </div>
       <nav className="mt-4 flex flex-wrap gap-2">
-        {tabs.map((t) => (
+        {Object.entries(tabs).map(([t, tab]) => (
           <Link
             key={t}
             href={t === "all" ? "/admin/bookings/" : `/admin/bookings/?status=${t}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize ${status === t ? "bg-navy text-white" : "bg-white text-navy hover:bg-cream"}`}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${status === t ? "bg-navy text-white" : "bg-white text-navy hover:bg-cream"}`}
           >
-            {t} <span className="opacity-60">({counts[t] ?? 0})</span>
+            {tab.label} <span className="opacity-60">({counts[t] ?? 0})</span>
           </Link>
         ))}
       </nav>
@@ -88,7 +92,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${badge[b.status] ?? ""}`}>{b.status}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${bookingStatusBadge[b.status as BookingStatus] ?? ""}`}>{bookingStatusLabel[b.status as BookingStatus] ?? b.status}</span>
                   <p className="mt-1 text-xs text-ink/50">Received {fmt(b.created_at)}</p>
                 </div>
               </div>
@@ -108,7 +112,12 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                 ) : (
                   <Link href={`/admin/quotations/new/?from=${b.id}`} className="rounded-lg bg-gold px-3 py-1.5 font-semibold text-navy hover:bg-gold-dark hover:text-white">Create quotation</Link>
                 )}
-                {(b.status === "confirmed" || b.status === "completed") && (
+                {(activeStatuses as string[]).includes(b.status) && b.travel_date && (
+                  <Link href={`/admin/dispatch/?date=${b.travel_date}`} className="font-medium text-navy hover:underline">
+                    {b.driver_id ? `Driver: ${driverName.get(b.driver_id) ?? "assigned"}` : "Assign driver →"}
+                  </Link>
+                )}
+                {((activeStatuses as string[]).includes(b.status) || b.status === "completed") && (
                   <>
                     <Link href={`/admin/invoices/new/?booking=${b.id}`} className="text-navy hover:underline">Create invoice</Link>
                     <Link href={`/admin/receipts/new/?booking=${b.id}`} className="text-navy hover:underline">Cash receipt</Link>

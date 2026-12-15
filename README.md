@@ -97,6 +97,8 @@ One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schem
 - **Vehicles** (`/admin/vehicles/`): fleet catalogue (photo, capacity, features). Plates and internal notes never appear on quotations.
 - **Pricing** (`/admin/pricing/`): rate list with the price per route, vehicle and trip type, plus internal cost and margin. Place names take comma-separated spellings (English and Arabic); "both directions" reuses the price for the return route. The builder's "Price from rate list" button fills a vehicle option from here.
 - **Automatic drafts**: every website booking request becomes a **draft** quotation (customer, route, date, passengers, vehicle, cross-border guess), priced from the rate list when the route is there. The team email links to it. Drafts are never sent automatically; switch this off under Settings.
+- **Drivers** (`/admin/drivers/`): profile with WhatsApp number, licence and iqama / ID expiry (warnings 30 days before and when expired), usual vehicle, countries they are cleared to cross into, trip history and driver pay this month. A driver with trips is never deleted, only marked "no longer working".
+- **Dispatch** (`/admin/dispatch/`): day board (today, tomorrow, any date) of confirmed trips. Pick driver and vehicle, driver pay and instructions. Warns when the driver's licence or ID has expired, they are not cleared for the destination country, or they already have a trip that day. Buttons send the trip sheet to the driver and the driver's name, phone and vehicle (no plate) to the customer on WhatsApp. Trip steps: assigned → driver left → passenger picked up → completed (or no show / cancelled), with times recorded.
 - **Invoices** (`/admin/invoices/`): create from an accepted quotation, a confirmed booking, a customer, or blank. Lines (with discount lines), VAT, due date, English or Arabic.
   - A **draft** can be edited and has no number; **Issue** gives it the next `INV-YYYY-NNNNN` number and locks it. A wrong issued invoice is **voided** with a reason (after refunding any payment), never deleted.
   - **Payments and refunds** get their own receipt numbers (`RCT-…`, `RFD-…`), with method, reference and date. Status (unpaid, partly paid, paid, refunded) and balance are calculated from them. The list shows invoiced, collected, outstanding and overdue totals per currency.
@@ -109,4 +111,4 @@ One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schem
 
 Money is stored as integers in minor units (halalas, fils) — see `src/lib/quote.ts`. Every important action is written to `audit_logs`.
 
-Not built yet: drivers and dispatch, reports export, ZATCA phase-2 e-invoicing, staff roles (all admins have full access).
+Not built yet: reports export, ZATCA phase-2 e-invoicing, staff roles (all admins have full access).

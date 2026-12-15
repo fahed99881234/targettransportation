@@ -19,7 +19,8 @@ const countryHints: { country: string; words: string[]; border: string }[] = [
   { country: "Jordan", words: ["jordan", "amman", "الاردن"], border: borderPoints[6] },
 ];
 
-function countryOf(place: string) {
+/** Which GCC country a typed place is in (Saudi places return undefined). */
+export function countryOf(place: string) {
   const t = norm(place);
   return countryHints.find((c) => c.words.some((w) => t.includes(norm(w))));
 }

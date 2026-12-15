@@ -8,6 +8,8 @@ const items = [
   { href: "/admin/", label: "Overview", icon: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
   { href: "/admin/quotations/", label: "Quotations", icon: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" },
   { href: "/admin/bookings/", label: "Bookings", icon: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5" },
+  { href: "/admin/dispatch/", label: "Dispatch", icon: "M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" },
+  { href: "/admin/drivers/", label: "Drivers", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0M9 17h6" },
   { href: "/admin/invoices/", label: "Invoices", icon: "M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4" },
   { href: "/admin/receipts/", label: "Receipts", icon: "M4 4h16v13l-3 3H4zM8 9h8M8 13h5M14 17l2 2 4-4" },
   { href: "/admin/customers/", label: "Customers", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 11a3 3 0 100-6M22 21a6 6 0 00-5-5.9" },

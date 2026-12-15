@@ -248,3 +248,43 @@ alter table public.payments enable row level security;
 
 -- ───────────────────────── Receipts: when a receipt was sent to the customer ─────────────────────────
 alter table public.payments add column if not exists sent_at timestamptz;
+
+-- ───────────────────────── Drivers ─────────────────────────
+create table if not exists public.drivers (
+  id              uuid primary key default gen_random_uuid(),
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  name            text not null,
+  phone           text,                       -- WhatsApp, with country code
+  alt_phone       text,
+  nationality     text,
+  id_number       text,                       -- iqama / national ID (staff only)
+  id_expiry       date,
+  license_number  text,
+  license_expiry  date,
+  vehicle_id      uuid references public.vehicles (id) on delete set null,  -- usual vehicle
+  languages       text[] not null default '{}',
+  cross_border    text[] not null default '{}',  -- countries the driver may enter: BH, AE, QA, KW, OM, JO
+  status          text not null default 'active' check (status in ('active','off','left')),
+  notes           text                        -- internal
+);
+alter table public.drivers enable row level security;
+
+-- ───────────────────────── Bookings: dispatch ─────────────────────────
+alter table public.bookings add column if not exists driver_id            uuid references public.drivers (id) on delete set null;
+alter table public.bookings add column if not exists vehicle_id           uuid references public.vehicles (id) on delete set null;
+alter table public.bookings add column if not exists driver_instructions  text;      -- sent to the driver with the trip
+alter table public.bookings add column if not exists driver_pay_minor     bigint;    -- what the driver is paid for this trip (internal)
+alter table public.bookings add column if not exists assigned_at          timestamptz;
+alter table public.bookings add column if not exists driver_notified_at   timestamptz;
+alter table public.bookings add column if not exists customer_notified_at timestamptz;
+alter table public.bookings add column if not exists started_at           timestamptz;
+alter table public.bookings add column if not exists picked_up_at         timestamptz;
+alter table public.bookings add column if not exists completed_at         timestamptz;
+create index if not exists bookings_driver_idx on public.bookings (driver_id, travel_date);
+create index if not exists bookings_travel_date_idx on public.bookings (travel_date);
+
+-- Full trip statuses.
+alter table public.bookings drop constraint if exists bookings_status_check;
+alter table public.bookings add constraint bookings_status_check
+  check (status in ('new','confirmed','assigned','on_the_way','picked_up','completed','cancelled','no_show'));

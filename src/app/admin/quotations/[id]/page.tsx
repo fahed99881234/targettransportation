@@ -118,7 +118,7 @@ export default async function EditQuotation({ params }: { params: Promise<{ id: 
           <span>Answered: {fmtDate(q.responded_at, true)}{accepted ? ` · chose ${accepted.title}` : ""}</span>
           <span>
             Booking:{" "}
-            {q.booking_id ? <Link href="/admin/bookings/?status=confirmed" className="text-gold-dark hover:underline">created</Link> : "—"}
+            {q.booking_id ? <Link href="/admin/bookings/?status=active" className="text-gold-dark hover:underline">created</Link> : "—"}
           </span>
         </div>
         {q.response_note && <p className="mt-2 rounded-lg bg-cream px-3 py-2 text-sm"><b>Customer note:</b> {q.response_note}</p>}
