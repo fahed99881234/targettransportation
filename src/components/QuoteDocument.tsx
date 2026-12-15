@@ -1,10 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- printable document: plain images print reliably */
-// The customer-facing quotation (A4). Used for the live preview in the builder,
-// the customer link (/q/…) and printing / saving as PDF.
+// The customer-facing quotation (A4), laid out like a formal business document:
+// letterhead, document details, customer and trip tables, itemised price table
+// per vehicle option, totals, terms and signature block.
+// Used for the live preview in the builder, the customer link (/q/…) and print / Save as PDF.
 // Never shows internal cost, profit, internal notes, vehicle plates or driver details.
 
 import {
-  money,
+  currencyDecimals,
+  lineKinds,
   optionTotals,
   tripTypes,
   vehicleArrangements,
@@ -57,117 +60,143 @@ export type DocData = {
 const L = {
   en: {
     quotation: "Quotation",
-    services: "Private Transportation & Chauffeur Services",
-    number: "Quotation no.",
+    number: "Quotation No.",
     date: "Date",
     valid: "Valid until",
     revision: "Revision",
-    customer: "Customer information",
-    name: "Customer name",
-    company: "Company",
-    whatsapp: "WhatsApp",
-    email: "Email",
-    journey: "Journey information",
-    pickup: "Pickup",
-    destination: "Destination",
-    pickupDate: "Pickup date",
-    pickupTime: "Pickup time",
-    returnDate: "Return",
-    tripType: "Trip type",
+    preparedFor: "Prepared for",
+    tripDetails: "Trip details",
+    route: "Route",
     service: "Service",
+    pickup: "Pickup",
+    returnTrip: "Return",
     passengers: "Passengers",
     luggage: "Luggage",
+    pax: (n: number) => `${n} ${n === 1 ? "passenger" : "passengers"}`,
+    bagsN: (n: number) => `${n} ${n === 1 ? "bag" : "bags"}`,
     flight: "Flight",
     childSeats: "Child seats",
     stops: "Stops",
     requests: "Special requests",
-    border: "Cross-border journey",
+    border: "Cross-border arrangements",
     borderPoint: "Border crossing",
     arrangement: "Vehicle arrangement",
-    meeting: "Border meeting point",
+    meeting: "Meeting point",
     duration: "Estimated duration",
     borderCharges: "Border charges",
-    included: "Included",
-    excluded: "Not included",
-    documents: "Travel documents required",
+    included: "Included in the price",
+    excluded: "Not included in the price",
+    documents: "Documents required",
     borderNote:
-      "Passengers are responsible for their own passports, visas and immigration clearance. Waiting time at the border depends on the authorities and traffic and is outside our control.",
-    vehicle: "Recommended vehicle",
-    vehicles: "Vehicle options",
+      "Passengers are responsible for their own passports, visas and immigration clearance. Waiting time at the border depends on the authorities and traffic.",
+    price: "Price",
+    option: "Option",
+    chooseOne: "Please choose one of the options below.",
     recommended: "Recommended",
     accepted: "Accepted",
-    upTo: (n: number) => `Up to ${n} passengers`,
+    seats: (n: number) => `up to ${n} passengers`,
     bags: (l: number, s: number) => `${l} large + ${s} small bags`,
-    price: "Price summary",
+    no: "#",
+    description: "Description",
+    qty: "Qty",
+    rate: "Unit price",
+    amount: "Amount",
     subtotal: "Subtotal",
-    vat: (p: number) => `VAT ${p}%`,
-    total: "Total quoted price",
-    perTrip: "per trip",
-    includedSvc: "Included services",
-    excludedSvc: "Not included",
+    discount: "Discount",
+    vat: (p: number) => `VAT (${p}%)`,
+    total: "Total",
+    includes: "The price includes",
+    excludes: "The price does not include",
     notes: "Notes",
-    payment: "Payment terms",
-    terms: "Terms & conditions",
-    thanks: "Thank you for your trust",
-    vatNo: "VAT no.",
-    crNo: "CR no.",
+    payment: "Payment",
+    terms: "Terms and conditions",
+    acceptance: "Customer acceptance",
+    forCompany: (c: string) => `For ${c}`,
+    name: "Name",
+    signature: "Signature",
+    signDate: "Date",
+    authorised: "Authorised signature",
+    vatNo: "VAT No.",
+    crNo: "CR No.",
   },
   ar: {
     quotation: "عرض سعر",
-    services: "خدمات النقل الخاص والسائق",
     number: "رقم العرض",
     date: "التاريخ",
     valid: "صالح حتى",
     revision: "النسخة",
-    customer: "بيانات العميل",
-    name: "اسم العميل",
-    company: "الشركة",
-    whatsapp: "واتساب",
-    email: "البريد الإلكتروني",
-    journey: "تفاصيل الرحلة",
-    pickup: "مكان الانطلاق",
-    destination: "الوجهة",
-    pickupDate: "تاريخ الانطلاق",
-    pickupTime: "وقت الانطلاق",
-    returnDate: "العودة",
-    tripType: "نوع الرحلة",
+    preparedFor: "مقدم إلى",
+    tripDetails: "تفاصيل الرحلة",
+    route: "المسار",
     service: "الخدمة",
-    passengers: "عدد الركاب",
+    pickup: "موعد الانطلاق",
+    returnTrip: "العودة",
+    passengers: "الركاب",
     luggage: "الأمتعة",
-    flight: "رقم الرحلة الجوية",
+    pax: (n: number) => `${n} راكب`,
+    bagsN: (n: number) => `${n} حقيبة`,
+    flight: "الرحلة الجوية",
     childSeats: "مقاعد الأطفال",
     stops: "التوقفات",
     requests: "طلبات خاصة",
-    border: "رحلة عبر الحدود",
+    border: "ترتيبات عبور الحدود",
     borderPoint: "المنفذ الحدودي",
     arrangement: "ترتيب السيارة",
-    meeting: "نقطة الالتقاء عند الحدود",
+    meeting: "نقطة الالتقاء",
     duration: "المدة المتوقعة",
     borderCharges: "رسوم الحدود",
-    included: "مشمولة",
-    excluded: "غير مشمولة",
-    documents: "وثائق السفر المطلوبة",
-    borderNote: "الركاب مسؤولون عن جوازات السفر والتأشيرات وإجراءات الجوازات. مدة الانتظار عند الحدود تعتمد على الجهات المختصة والازدحام وهي خارج سيطرتنا.",
-    vehicle: "السيارة المقترحة",
-    vehicles: "خيارات السيارات",
+    included: "مشمولة في السعر",
+    excluded: "غير مشمولة في السعر",
+    documents: "الوثائق المطلوبة",
+    borderNote: "الركاب مسؤولون عن جوازات السفر والتأشيرات وإجراءات الجوازات. مدة الانتظار عند الحدود تعتمد على الجهات المختصة والازدحام.",
+    price: "السعر",
+    option: "الخيار",
+    chooseOne: "يرجى اختيار أحد الخيارات التالية.",
     recommended: "موصى به",
     accepted: "مقبول",
-    upTo: (n: number) => `حتى ${n} ركاب`,
-    bags: (l: number, s: number) => `${l} حقائب كبيرة + ${s} صغيرة`,
-    price: "ملخص السعر",
+    seats: (n: number) => `حتى ${n} ركاب`,
+    bags: (l: number, s: number) => `${l} حقائب كبيرة و${s} صغيرة`,
+    no: "#",
+    description: "البيان",
+    qty: "الكمية",
+    rate: "سعر الوحدة",
+    amount: "المبلغ",
     subtotal: "المجموع الفرعي",
-    vat: (p: number) => `ضريبة القيمة المضافة ${p}%`,
-    total: "السعر الإجمالي",
-    perTrip: "للرحلة",
-    includedSvc: "الخدمات المشمولة",
-    excludedSvc: "غير مشمول",
+    discount: "الخصم",
+    vat: (p: number) => `ضريبة القيمة المضافة (${p}%)`,
+    total: "الإجمالي",
+    includes: "يشمل السعر",
+    excludes: "لا يشمل السعر",
     notes: "ملاحظات",
-    payment: "شروط الدفع",
+    payment: "الدفع",
     terms: "الشروط والأحكام",
-    thanks: "شكراً لثقتكم",
+    acceptance: "موافقة العميل",
+    forCompany: (c: string) => `عن ${c}`,
+    name: "الاسم",
+    signature: "التوقيع",
+    signDate: "التاريخ",
+    authorised: "التوقيع المعتمد",
     vatNo: "الرقم الضريبي",
     crNo: "السجل التجاري",
   },
+};
+
+const lineKindsAr: Record<string, string> = {
+  base: "أجرة الرحلة",
+  return: "أجرة العودة",
+  upgrade: "ترقية السيارة",
+  stop: "توقف إضافي",
+  waiting: "رسوم الانتظار",
+  hours: "ساعات إضافية",
+  child_seat: "مقعد طفل",
+  luggage: "أمتعة إضافية",
+  night: "رسوم ليلية",
+  weekend: "رسوم نهاية الأسبوع",
+  holiday: "رسوم العطلات",
+  border: "رسوم الحدود",
+  tolls: "رسوم الطرق",
+  adjustment: "تعديل",
+  discount: "خصم",
 };
 
 const tripAr: Record<TripType, string> = { one_way: "ذهاب فقط", round_trip: "ذهاب وعودة", multi_city: "عدة مدن" };
@@ -181,257 +210,335 @@ function fmtDay(d: string, lang: "en" | "ar") {
   if (!d) return "";
   const date = new Date(d.length === 10 ? d + "T12:00:00Z" : d);
   if (Number.isNaN(date.getTime())) return d;
-  return date.toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Riyadh" });
+  return date.toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Riyadh" });
 }
 
 function fmtTime(t: string, lang: "en" | "ar") {
   if (!/^\d{2}:\d{2}$/.test(t)) return t;
   const [h, m] = t.split(":").map(Number);
   const pm = h >= 12;
-  const h12 = h % 12 || 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${lang === "ar" ? (pm ? "م" : "ص") : pm ? "PM" : "AM"}`;
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${lang === "ar" ? (pm ? "م" : "ص") : pm ? "PM" : "AM"}`;
+}
+
+/** 1,725.00 — always with the currency's decimals, like an accounting document. */
+function num(minor: number, cur: Currency) {
+  const d = currencyDecimals[cur] ?? 2;
+  return (minor / 10 ** d).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
 export default function QuoteDocument({ data, settings }: { data: DocData; settings: DocSettings }) {
   const lang = data.language;
+  const ar = lang === "ar";
   const t = L[lang];
   const brand = settings.brandColor || "#0f172a";
   const accent = settings.accentColor || "#dca54a";
   const j = data.journey;
+  const cb = data.crossBorder;
+  const cur = data.currency;
   const shown = data.options.filter((o) => o.showInPdf);
-  const single = shown.length === 1;
-  const place = (city: string, address: string, country: string) => [address, city, country].filter(Boolean).join(", ");
-  let sec = 0;
-  const num = () => String(++sec).padStart(2, "0");
-  const wa = settings.whatsapp.replace(/[^\d]/g, "");
+  const company = settings.legalName || settings.displayName;
   const web = settings.website.replace(/^https?:\/\//, "");
-  // Default English texts get their Arabic version on Arabic documents.
-  const tagline = lang === "ar" && settings.tagline === "Your Journey, Our Priority." ? "رحلتك، أولويتنا." : settings.tagline;
-  const footerNote = lang === "ar" && (!settings.footerNote || settings.footerNote === "Thank you for your trust.") ? t.thanks : settings.footerNote || t.thanks;
+  const tagline = ar && settings.tagline === "Your Journey, Our Priority." ? "رحلتك، أولويتنا." : settings.tagline;
+  const footerNote = ar && (!settings.footerNote || settings.footerNote === "Thank you for your trust.") ? "شكراً لثقتكم." : settings.footerNote;
 
-  const section = (title: string, children: React.ReactNode) => (
-    <section className="qd-section mt-7">
-      <h2 className="mb-3 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: brand }}>
-        <span style={{ color: accent }}>{num()}</span>
-        <span>{title}</span>
-        <span className="h-px flex-1" style={{ background: accent, opacity: 0.4 }} />
-      </h2>
-      {children}
-    </section>
+  // Untouched default line names are shown in the document language.
+  const lineLabel = (label: string, kind: string) => (ar && label === lineKinds[kind as keyof typeof lineKinds] ? lineKindsAr[kind] ?? label : label);
+  const arrow = ar ? " ← " : " → ";
+  const place = (city: string, address: string, country: string) => [address, city, country].filter(Boolean).join(", ");
+  const from = place(j.pickupCity, j.pickupAddress, j.pickupCountry);
+  const to = place(j.destCity, j.destAddress, j.destCountry);
+  const when = (d: string, tm: string) => [fmtDay(d, lang), tm && fmtTime(tm, lang)].filter(Boolean).join(ar ? " – " : " at ");
+
+  const tripRows: [string, React.ReactNode][] = (
+    [
+      [t.route, <span key="r"><bdi>{from || "—"}</bdi>{arrow}<bdi>{to || "—"}</bdi></span>],
+      [t.service, [ar ? tripAr[data.tripType] : tripTypes[data.tripType], ar ? "" : data.journeyType].filter(Boolean).join(" · ")],
+      [t.pickup, when(j.pickupDate, j.pickupTime)],
+      [t.returnTrip, data.tripType !== "one_way" ? when(j.returnDate, j.returnTime) : ""],
+      [t.stops, j.stops.length ? <bdi key="s">{j.stops.join(arrow)}</bdi> : ""],
+      [t.passengers, j.passengers ? `${t.pax(j.passengers)}${j.luggage ? " · " + t.bagsN(j.luggage) : ""}` : ""],
+      [t.flight, [j.flightNumber, j.flightArrival].filter(Boolean).join(" · ")],
+      [t.childSeats, j.childSeats],
+      [t.requests, j.specialRequests],
+    ] as [string, React.ReactNode][]
+  ).filter(([, v]) => v);
+
+  const borderRows: [string, React.ReactNode][] = cb.enabled
+    ? (
+        [
+          [t.borderPoint, cb.borderPoint],
+          [t.arrangement, cb.arrangement ? (ar ? arrangementAr[cb.arrangement] : vehicleArrangements[cb.arrangement]) : ""],
+          [t.meeting, cb.meetingPoint],
+          [t.duration, cb.estimatedDuration],
+          [t.borderCharges, cb.borderCharges ? (cb.borderCharges === "included" ? t.included : t.excluded) : ""],
+          [t.documents, cb.documents.join(" · ")],
+        ] as [string, React.ReactNode][]
+      ).filter(([, v]) => v)
+    : [];
+
+  const th = "px-3 py-2 text-[10.5px] font-semibold uppercase tracking-wide text-slate-500";
+  const kv = (rows: [string, React.ReactNode][]) => (
+    <table className="w-full text-[12px]">
+      <tbody>
+        {rows.map(([k, v]) => (
+          <tr key={k} className="border-b border-slate-100 last:border-0 align-top">
+            <td className="w-[34%] py-1.5 pe-3 text-slate-500">{k}</td>
+            <td className="py-1.5 font-medium text-slate-900">
+              <bdi>{v}</bdi>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
-
-  const field = (label: string, value: React.ReactNode, wide?: boolean) =>
-    value ? (
-      <div key={label} className={wide ? "col-span-2" : ""}>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-        <p className="mt-0.5 text-[13px] font-medium text-slate-900"><bdi>{value}</bdi></p>
-      </div>
-    ) : null;
+  const heading = (text: string) => (
+    <h2 className="mb-2 border-b pb-1 text-[12.5px] font-bold" style={{ color: brand, borderColor: brand }}>
+      {text}
+    </h2>
+  );
 
   return (
     <article
       lang={lang}
-      dir={lang === "ar" ? "rtl" : "ltr"}
-      className="quote-doc mx-auto w-full max-w-[210mm] bg-white text-slate-800 shadow-sm print:shadow-none"
-      style={lang === "ar" ? { fontFamily: "var(--font-arabic), sans-serif" } : undefined}
+      dir={ar ? "rtl" : "ltr"}
+      className="quote-doc mx-auto w-full max-w-[210mm] bg-white px-[12mm] py-[11mm] text-[12px] leading-relaxed text-slate-800 shadow-sm print:p-0 print:shadow-none"
+      style={ar ? { fontFamily: "var(--font-arabic), sans-serif" } : undefined}
     >
-      {/* Header */}
-      <header className="px-8 pt-8 pb-6 text-white sm:px-10" style={{ background: brand }}>
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div>
-            {settings.logo && (
-              <div className="inline-block rounded-lg bg-white px-3 py-2">
-                <img src={settings.logo} alt={settings.displayName} className="h-10 w-auto" />
-              </div>
-            )}
-            <p className="mt-3 text-[11px] uppercase tracking-[0.2em] opacity-70">{t.services}</p>
-          </div>
-          <div className="text-end">
-            <p className="text-3xl font-bold uppercase tracking-[0.12em]" style={{ color: accent }}>{t.quotation}</p>
-            {tagline && <p className="mt-1 text-sm italic opacity-80"><bdi>{tagline}</bdi></p>}
-          </div>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-4 text-sm sm:grid-cols-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-wider opacity-60">{t.number}</p>
-            <p className="font-mono font-semibold" dir="ltr">{data.number || "—"}</p>
-          </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-wider opacity-60">{t.date}</p>
-            <p className="font-semibold">{fmtDay(data.issued, lang)}</p>
-          </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-wider opacity-60">{t.valid}</p>
-            <p className="font-semibold">{fmtDay(data.validUntil, lang) || "—"}</p>
-          </div>
-          {data.revision > 0 && (
-            <div>
-              <p className="text-[10px] uppercase tracking-wider opacity-60">{t.revision}</p>
-              <p className="font-semibold">{data.revision}</p>
-            </div>
+      {/* Letterhead */}
+      <header className="flex items-start justify-between gap-6">
+        {settings.logo ? <img src={settings.logo} alt={settings.displayName} className="h-14 w-auto max-w-[45%] object-contain" /> : <p className="text-xl font-bold" style={{ color: brand }}>{settings.displayName}</p>}
+        <div className="text-end text-[11px] leading-snug text-slate-600">
+          <p className="text-[13.5px] font-bold" style={{ color: brand }}>{company}</p>
+          {settings.address && <p><bdi>{settings.address}</bdi></p>}
+          <p>
+            {[settings.phone, settings.email, web].filter(Boolean).map((x, i) => (
+              <span key={x}>
+                {i > 0 && "  ·  "}
+                <bdi>{x}</bdi>
+              </span>
+            ))}
+          </p>
+          {(settings.crNumber || settings.taxNumber) && (
+            <p>{[settings.crNumber && `${t.crNo} ${settings.crNumber}`, settings.taxNumber && `${t.vatNo} ${settings.taxNumber}`].filter(Boolean).join("  ·  ")}</p>
           )}
         </div>
       </header>
+      <div className="mt-4 h-[3px]" style={{ background: brand }} />
+      <div className="mt-[2px] h-px" style={{ background: accent }} />
 
-      <div className="px-8 pb-8 sm:px-10">
-        {section(t.customer, <>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-            {field(t.name, data.customer.name)}
-            {field(t.company, data.customer.company)}
-            {field(t.whatsapp, data.customer.phone && <span dir="ltr">{data.customer.phone}</span>)}
-            {field(t.email, data.customer.email)}
-          </div>
-        </>)}
+      {/* Title + document details */}
+      <section className="qd-section mt-6 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 className="text-[26px] font-bold leading-none tracking-tight" style={{ color: brand }}>{t.quotation}</h1>
+          {tagline && <p className="mt-1.5 text-[11.5px] text-slate-500"><bdi>{tagline}</bdi></p>}
+        </div>
+        <table className="text-[11.5px]">
+          <tbody>
+            {(
+              [
+                [t.number, <span key="n" dir="ltr" className="font-semibold">{data.number || "—"}</span>],
+                [t.date, fmtDay(data.issued, lang)],
+                [t.valid, fmtDay(data.validUntil, lang) || "—"],
+                ...(data.revision > 0 ? [[t.revision, String(data.revision)]] : []),
+              ] as [string, React.ReactNode][]
+            ).map(([k, v]) => (
+              <tr key={k}>
+                <td className="py-0.5 pe-6 text-slate-500">{k}</td>
+                <td className="py-0.5 text-end font-medium text-slate-900">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
 
-        {section(t.journey, <>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
-            {field(t.pickup, place(j.pickupCity, j.pickupAddress, j.pickupCountry))}
-            {field(t.destination, place(j.destCity, j.destAddress, j.destCountry))}
-            {field(t.tripType, lang === "ar" ? tripAr[data.tripType] : tripTypes[data.tripType])}
-            {field(t.pickupDate, fmtDay(j.pickupDate, lang))}
-            {field(t.pickupTime, j.pickupTime && fmtTime(j.pickupTime, lang))}
-            {field(t.returnDate, [fmtDay(j.returnDate, lang), j.returnTime && fmtTime(j.returnTime, lang)].filter(Boolean).join(" · "))}
-            {field(t.passengers, j.passengers ? String(j.passengers) : "")}
-            {field(t.luggage, j.luggage ? String(j.luggage) : "")}
-            {field(t.service, lang === "en" ? data.journeyType : "")}
-            {field(t.flight, [j.flightNumber, j.flightArrival].filter(Boolean).join(" · "))}
-            {field(t.childSeats, j.childSeats)}
-            {field(t.stops, j.stops.join(" → "), true)}
-            {field(t.requests, j.specialRequests, true)}
-          </div>
-        </>)}
+      {/* Customer + trip */}
+      <section className="qd-section mt-6 grid gap-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div>
+          {heading(t.preparedFor)}
+          <p className="text-[13px] font-bold text-slate-900"><bdi>{data.customer.name || "—"}</bdi></p>
+          {data.customer.company && <p className="text-slate-700"><bdi>{data.customer.company}</bdi></p>}
+          {data.customer.phone && <p className="text-slate-600" dir="ltr" style={{ textAlign: ar ? "right" : "left" }}>{data.customer.phone}</p>}
+          {data.customer.email && <p className="text-slate-600">{data.customer.email}</p>}
+        </div>
+        <div>
+          {heading(t.tripDetails)}
+          {kv(tripRows)}
+        </div>
+      </section>
 
-        {data.crossBorder.enabled && section(t.border, <>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {field(t.borderPoint, data.crossBorder.borderPoint)}
-              {field(t.arrangement, data.crossBorder.arrangement && (lang === "ar" ? arrangementAr[data.crossBorder.arrangement] : vehicleArrangements[data.crossBorder.arrangement]))}
-              {field(t.meeting, data.crossBorder.meetingPoint)}
-              {field(t.duration, data.crossBorder.estimatedDuration)}
-              {field(t.borderCharges, data.crossBorder.borderCharges && (data.crossBorder.borderCharges === "included" ? t.included : t.excluded))}
-            </div>
-            {data.crossBorder.documents.length > 0 && (
-              <div className="mt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t.documents}</p>
-                <ul className="mt-1 list-disc ps-5 text-[13px]">
-                  {data.crossBorder.documents.map((d) => <li key={d}><bdi>{d}</bdi></li>)}
-                </ul>
-              </div>
-            )}
-            {data.crossBorder.disclaimer && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-900">{t.borderNote}</p>}
-          </>)}
+      {borderRows.length > 0 && (
+        <section className="qd-section mt-5">
+          {heading(t.border)}
+          {kv(borderRows)}
+          {cb.disclaimer && <p className="mt-1.5 text-[10.5px] italic text-slate-500">{t.borderNote}</p>}
+        </section>
+      )}
 
-        {section(single ? t.vehicle : t.vehicles, <>
-          <div className={single ? "" : "grid gap-4 sm:grid-cols-2"}>
-            {shown.map((o) => {
-              const tot = optionTotals(o, data.vatPercent);
-              const isAccepted = data.acceptedOption === o.id;
-              return (
-                <div
-                  key={o.id}
-                  className="qd-option relative flex flex-col overflow-hidden rounded-xl border"
-                  style={{ borderColor: o.recommended || isAccepted ? accent : "#e2e8f0", borderWidth: o.recommended || isAccepted ? 2 : 1 }}
-                >
-                  {(o.recommended || isAccepted) && (
-                    <span className="absolute end-3 top-3 z-10 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider" style={{ background: accent, color: brand }}>
-                      {isAccepted ? t.accepted : t.recommended}
+      {/* Prices */}
+      <section className="mt-6">
+        {heading(t.price)}
+        {shown.length > 1 && <p className="mb-3 text-[11.5px] text-slate-600">{t.chooseOne}</p>}
+        <div className="space-y-5">
+          {shown.map((o, i) => {
+            const tot = optionTotals(o, data.vatPercent);
+            const isAccepted = data.acceptedOption === o.id;
+            const tag = isAccepted ? t.accepted : o.recommended && shown.length > 1 ? t.recommended : "";
+            const specs = [o.category, o.passengers ? t.seats(o.passengers) : "", o.largeBags || o.smallBags ? t.bags(o.largeBags, o.smallBags) : "", o.features.join(", ")].filter(Boolean);
+            const charges = tot.lines.filter((l) => l.signed >= 0);
+            const discounts = tot.lines.filter((l) => l.signed < 0);
+            return (
+              <div key={o.id} className="qd-option overflow-hidden rounded-md border" style={{ borderColor: tag ? accent : "#cbd5e1" }}>
+                {/* Vehicle */}
+                <div className="flex items-center gap-4 border-b border-slate-200 bg-slate-50 px-3 py-2.5">
+                  {o.image && <img src={o.image} alt="" className="h-14 w-24 shrink-0 rounded bg-white object-contain" />}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-bold text-slate-900">
+                      {shown.length > 1 && <span style={{ color: brand }}>{t.option} {i + 1} · </span>}
+                      <bdi>{o.vehicleName || o.title}</bdi>
+                      {o.vehicleName && o.title && <span className="font-normal text-slate-500"> — <bdi>{o.title}</bdi></span>}
+                    </p>
+                    {specs.length > 0 && <p className="text-[11px] text-slate-600"><bdi>{specs.join(" · ")}</bdi></p>}
+                    {o.description && <p className="text-[11px] text-slate-600"><bdi>{o.description}</bdi></p>}
+                    {o.inclusions.length > 0 && <p className="text-[11px] text-slate-600"><bdi>{o.inclusions.join(" · ")}</bdi></p>}
+                  </div>
+                  {tag && (
+                    <span className="shrink-0 rounded-sm px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: accent, color: brand }}>
+                      {tag}
                     </span>
                   )}
-                  <div className={single ? "grid gap-0 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : ""}>
-                    {o.image ? (
-                      <div className="flex items-center justify-center bg-slate-50 p-3">
-                        <img src={o.image} alt={o.vehicleName} className="max-h-40 w-full object-contain" />
-                      </div>
-                    ) : null}
-                    <div className="p-4">
-                      <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: accent }}>{o.title}</p>
-                      <p className="text-lg font-bold" style={{ color: brand }}>{o.vehicleName || o.category}</p>
-                      {o.vehicleName && o.category && <p className="text-xs text-slate-500">{o.category}</p>}
-                      <ul className="mt-2 space-y-0.5 text-[12px] text-slate-600">
-                        {o.passengers > 0 && <li>• {t.upTo(o.passengers)}</li>}
-                        {(o.largeBags > 0 || o.smallBags > 0) && <li>• {t.bags(o.largeBags, o.smallBags)}</li>}
-                        {o.features.length > 0 && <li>• {o.features.join(" · ")}</li>}
-                      </ul>
-                      {o.description && <p className="mt-2 text-[12px] text-slate-600">{o.description}</p>}
-                      {o.inclusions.length > 0 && (
-                        <ul className="mt-2 space-y-0.5 text-[12px] text-slate-700">
-                          {o.inclusions.map((x) => <li key={x}>✓ <bdi>{x}</bdi></li>)}
-                        </ul>
+                </div>
+
+                {/* Items */}
+                <table className="w-full text-[11.5px]">
+                  <thead className="border-b border-slate-200">
+                    <tr>
+                      <th className={`${th} w-8 text-start`}>{t.no}</th>
+                      <th className={`${th} text-start`}>{t.description}</th>
+                      <th className={`${th} w-12 text-center`}>{t.qty}</th>
+                      <th className={`${th} w-28 text-end`}>{t.rate}</th>
+                      <th className={`${th} w-28 text-end`}>{t.amount} ({cur})</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {charges.map((l, n) => {
+                      const src = o.lines.find((x) => x.id === l.id);
+                      const pct = src?.percent;
+                      return (
+                        <tr key={l.id} className="border-b border-slate-100">
+                          <td className="px-3 py-1.5 text-slate-400">{n + 1}</td>
+                          <td className="px-3 py-1.5 text-slate-800"><bdi>{lineLabel(l.label, l.kind)}</bdi>{pct ? ` (${pct}%)` : ""}</td>
+                          <td className="px-3 py-1.5 text-center">{l.qty}</td>
+                          <td className="px-3 py-1.5 text-end tabular-nums" dir="ltr">{num(l.qty > 1 ? Math.round(l.amount / l.qty) : l.amount, cur)}</td>
+                          <td className="px-3 py-1.5 text-end tabular-nums" dir="ltr">{num(l.amount, cur)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+
+                {/* Totals */}
+                <div className="flex justify-end px-3 py-2">
+                  <table className="w-full max-w-[280px] text-[11.5px]">
+                    <tbody>
+                      {(discounts.length > 0 || data.vatPercent > 0) && (
+                        <tr>
+                          <td className="py-0.5 text-slate-500">{t.subtotal}</td>
+                          <td className="py-0.5 text-end tabular-nums" dir="ltr">{num(tot.charges, cur)}</td>
+                        </tr>
                       )}
-                    </div>
-                  </div>
-                  <div className="mt-auto border-t border-slate-100 bg-slate-50/70 p-4 text-[13px]">
-                    {tot.lines.map((l) => (
-                      <div key={l.id} className="flex justify-between gap-3 py-0.5">
-                        <span className="text-slate-600">{l.label}{l.qty > 1 ? ` × ${l.qty}` : ""}</span>
-                        <span className={l.signed < 0 ? "text-green-700" : ""} dir="ltr">{l.signed < 0 ? "− " : ""}{money(l.amount, data.currency, lang)}</span>
-                      </div>
-                    ))}
-                    {(data.vatPercent > 0 || tot.lines.length > 1) && (
-                      <div className="mt-1 flex justify-between gap-3 border-t border-slate-200 pt-1">
-                        <span className="text-slate-600">{t.subtotal}</span>
-                        <span dir="ltr">{money(tot.subtotal, data.currency, lang)}</span>
-                      </div>
-                    )}
-                    {data.vatPercent > 0 && (
-                      <div className="flex justify-between gap-3 py-0.5">
-                        <span className="text-slate-600">{t.vat(data.vatPercent)}</span>
-                        <span dir="ltr">{money(tot.vat, data.currency, lang)}</span>
-                      </div>
-                    )}
-                    <div className="mt-2 flex items-end justify-between gap-3 rounded-lg px-3 py-2 text-white" style={{ background: brand }}>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider opacity-75">{t.total}</span>
-                      <span className="text-xl font-bold" style={{ color: accent }} dir="ltr">{money(tot.total, data.currency, lang)}</span>
-                    </div>
-                  </div>
+                      {discounts.map((l) => {
+                        const pct = o.lines.find((x) => x.id === l.id)?.percent;
+                        return (
+                          <tr key={l.id}>
+                            <td className="py-0.5 text-slate-500"><bdi>{lineLabel(l.label, l.kind) || t.discount}</bdi>{pct ? ` (${pct}%)` : ""}</td>
+                            <td className="py-0.5 text-end tabular-nums" dir="ltr">−{num(l.amount, cur)}</td>
+                          </tr>
+                        );
+                      })}
+                      {data.vatPercent > 0 && (
+                        <tr>
+                          <td className="py-0.5 text-slate-500">{t.vat(data.vatPercent)}</td>
+                          <td className="py-0.5 text-end tabular-nums" dir="ltr">{num(tot.vat, cur)}</td>
+                        </tr>
+                      )}
+                      <tr className="text-[13px] font-bold text-white" style={{ background: brand }}>
+                        <td className="px-2 py-1.5">{t.total} ({cur})</td>
+                        <td className="px-2 py-1.5 text-end tabular-nums" dir="ltr">{num(tot.total, cur)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-              );
-            })}
-          </div>
-        </>)}
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-        {(data.inclusions.length > 0 || data.exclusions.length > 0) && section(t.includedSvc, <>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {data.inclusions.length > 0 && (
-                <ul className="space-y-1 text-[13px]">
-                  {data.inclusions.map((x) => <li key={x}><span style={{ color: accent }}>✓</span> <bdi>{x}</bdi></li>)}
-                </ul>
-              )}
-              {data.exclusions.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t.excludedSvc}</p>
-                  <ul className="mt-1 space-y-1 text-[13px] text-slate-600">
-                    {data.exclusions.map((x) => <li key={x}>✕ <bdi>{x}</bdi></li>)}
-                  </ul>
-                </div>
-              )}
+      {/* Inclusions / exclusions */}
+      {(data.inclusions.length > 0 || data.exclusions.length > 0) && (
+        <section className="qd-section mt-6 grid gap-6 sm:grid-cols-2">
+          {data.inclusions.length > 0 && (
+            <div>
+              {heading(t.includes)}
+              <ul className="list-disc space-y-0.5 ps-4 text-[11.5px] text-slate-700">
+                {data.inclusions.map((x) => <li key={x}><bdi>{x}</bdi></li>)}
+              </ul>
             </div>
-          </>)}
+          )}
+          {data.exclusions.length > 0 && (
+            <div>
+              {heading(t.excludes)}
+              <ul className="list-disc space-y-0.5 ps-4 text-[11.5px] text-slate-700">
+                {data.exclusions.map((x) => <li key={x}><bdi>{x}</bdi></li>)}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
-        {data.customerNotes && section(t.notes, <>
-            <p className="text-[13px] whitespace-pre-line">{data.customerNotes}</p>
-          </>)}
+      {data.customerNotes && (
+        <section className="qd-section mt-5">
+          {heading(t.notes)}
+          <p className="whitespace-pre-line text-[11.5px] text-slate-700"><bdi>{data.customerNotes}</bdi></p>
+        </section>
+      )}
 
-        {(data.terms.length > 0 || settings.paymentTerms) && section(t.terms, <>
-            {settings.paymentTerms && <p className="mb-2 text-[12px]"><b>{t.payment}:</b> {settings.paymentTerms}</p>}
-            <ol className="list-decimal space-y-1 ps-5 text-[12px] text-slate-600">
-              {data.terms.map((x) => <li key={x}><bdi>{x}</bdi></li>)}
-            </ol>
-          </>)}
+      {(data.terms.length > 0 || settings.paymentTerms) && (
+        <section className="qd-section mt-5">
+          {heading(t.terms)}
+          <ol className="list-decimal space-y-0.5 ps-4 text-[10.5px] text-slate-600">
+            {settings.paymentTerms && <li><b>{t.payment}:</b> <bdi>{settings.paymentTerms}</bdi></li>}
+            {data.terms.map((x) => <li key={x}><bdi>{x}</bdi></li>)}
+          </ol>
+        </section>
+      )}
 
-        <footer className="qd-section mt-8 rounded-xl px-6 py-5 text-center text-white" style={{ background: brand }}>
-          <p className="text-sm font-bold uppercase tracking-[0.18em]" style={{ color: accent }}>{footerNote}</p>
-          <p className="mt-2 text-[12px] opacity-85">
-            {wa && <a href={`https://wa.me/${wa}`} className="underline-offset-2 hover:underline" dir="ltr">WhatsApp {settings.whatsapp}</a>}
-            {settings.email && <> &nbsp;|&nbsp; <a href={`mailto:${settings.email}`}>{settings.email}</a></>}
-            {web && <> &nbsp;|&nbsp; <a href={`https://${web}`}>{web}</a></>}
-          </p>
-          <p className="mt-1 text-[11px] opacity-60">
-            {[settings.legalName || settings.displayName, settings.address, settings.crNumber && `${t.crNo} ${settings.crNumber}`, settings.taxNumber && `${t.vatNo} ${settings.taxNumber}`]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </footer>
-      </div>
+      {/* Signatures */}
+      <section className="qd-section mt-8 grid grid-cols-2 gap-10 text-[11px]">
+        <div>
+          <p className="font-semibold text-slate-800">{t.acceptance}</p>
+          {[t.name, t.signature, t.signDate].map((k) => (
+            <div key={k} className="mt-5 flex items-end gap-2">
+              <span className="w-16 shrink-0 text-slate-500">{k}</span>
+              <span className="flex-1 border-b border-slate-400" />
+            </div>
+          ))}
+        </div>
+        <div>
+          <p className="font-semibold text-slate-800"><bdi>{t.forCompany(company)}</bdi></p>
+          <div className="mt-14 border-b border-slate-400" />
+          <p className="mt-1 text-slate-500">{t.authorised}</p>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="qd-section mt-8 border-t border-slate-200 pt-2 text-center text-[10px] text-slate-500">
+        {footerNote && <p className="font-medium text-slate-600"><bdi>{footerNote}</bdi></p>}
+        <p dir="ltr">
+          {[company, settings.whatsapp && `WhatsApp ${settings.whatsapp}`, settings.email, web].filter(Boolean).join("  |  ")}
+        </p>
+        <p dir="ltr">{data.number}{data.revision > 0 ? ` rev. ${data.revision}` : ""}</p>
+      </footer>
     </article>
   );
 }
