@@ -15,7 +15,10 @@ export const metadata: Metadata = {
     "Comfortable, safe and reliable taxi service across Saudi Arabia, Bahrain, Qatar, Kuwait and the UAE with premium GMC vehicles and professional drivers. Book 24/7 on WhatsApp.",
   openGraph: { siteName: "targettransportation.co", locale: "en_US", type: "website" },
   twitter: { card: "summary_large_image" },
-  verification: { google: "pdk8ZfQ9MQBqnaLAFCn0Gb1wrO6QZWWjlll6zJPOPp4" },
+  verification: {
+    google: "pdk8ZfQ9MQBqnaLAFCn0Gb1wrO6QZWWjlll6zJPOPp4",
+    other: { "msvalidate.01": "2CDE337BB99B8AB19B1BCE3BB61877B3" }, // Bing Webmaster Tools
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#0f172a" };
