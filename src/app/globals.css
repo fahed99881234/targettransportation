@@ -68,16 +68,16 @@ h1, h2, h3, h4 {
   @apply font-semibold text-navy;
 }
 .prose-content ul {
-  @apply my-4 list-disc space-y-2 pl-6 marker:text-gold;
+  @apply my-4 list-disc space-y-2 ps-6 marker:text-gold;
 }
 .prose-content ol {
-  @apply my-4 list-decimal space-y-2 pl-6 marker:font-semibold marker:text-gold-dark;
+  @apply my-4 list-decimal space-y-2 ps-6 marker:font-semibold marker:text-gold-dark;
 }
 .prose-content img {
   @apply my-8 h-auto w-full rounded-2xl object-cover shadow-sm;
 }
 .prose-content table {
-  @apply my-6 block w-full max-w-full border-collapse overflow-x-auto rounded-xl text-left text-base md:table;
+  @apply my-6 block w-full max-w-full border-collapse overflow-x-auto rounded-xl text-start text-base md:table;
 }
 .prose-content th {
   @apply bg-navy px-4 py-3 font-semibold text-white;
@@ -89,8 +89,20 @@ h1, h2, h3, h4 {
   @apply bg-cream;
 }
 .prose-content blockquote {
-  @apply my-6 border-l-4 border-gold bg-cream px-6 py-4 italic;
+  @apply my-6 border-s-4 border-gold bg-cream px-6 py-4 italic;
 }
 .prose-content > :first-child {
   @apply mt-0;
+}
+
+/* Arabic (RTL) pages under /ar/ */
+[lang="ar"],
+[lang="ar"] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+[lang="ar"] .eyebrow {
+  letter-spacing: 0;
+}
+[lang="ar"] .prose-content {
+  line-height: 2;
 }

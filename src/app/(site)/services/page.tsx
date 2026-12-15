@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { absolute: "Taxi Services in Saudi Arabia & the GCC | Target Transportation" },
   description:
     "All our taxi routes: Bahrain, Qatar, Kuwait and UAE cross-border trips, airport transfers and city rides in Dammam, Khobar, Riyadh, Jeddah and Madinah.",
-  alternates: { canonical: "/services/" },
+  alternates: { canonical: "/services/", languages: { en: "/services/", ar: "/ar/services/", "x-default": "/services/" } },
 };
 
 const HOME_IMG = "/wp-content/uploads/2025/10/why-choose-us-khobar-to-bahrain-taxi-service-1024x683.webp";

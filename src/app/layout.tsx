@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Cairo, Inter, Poppins } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+// Arabic pages only (/ar/): not preloaded, so English pages never download it.
+const cairo = Cairo({ variable: "--font-arabic", subsets: ["arabic"], weight: ["400", "600", "700"], preload: false });
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
@@ -41,7 +43,7 @@ const businessJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable} antialiased`}>
+    <html lang="en" className={`${inter.variable} ${poppins.variable} ${cairo.variable} antialiased`}>
       <body className="flex min-h-screen flex-col font-sans">
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }} />

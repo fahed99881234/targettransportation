@@ -7,6 +7,7 @@ import CtaBand from "@/components/CtaBand";
 import Faq from "@/components/Faq";
 import { ArrowIcon, CheckIcon, PhoneIcon, WhatsAppIcon } from "@/components/Icons";
 import { allPages, getPage, getServices, reservedSlugs } from "@/lib/content";
+import { arSlugs } from "@/lib/content-ar";
 import { canOptimize, serviceHref, site, waLink } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,7 +29,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: page.seo.title },
     description: page.seo.description,
-    alternates: { canonical: `/${slug}/` },
+    alternates: {
+      canonical: `/${slug}/`,
+      languages: arSlugs().includes(slug) ? { en: `/${slug}/`, ar: `/ar/${slug}/`, "x-default": `/${slug}/` } : undefined,
+    },
     openGraph: {
       title: page.seo.title,
       description: page.seo.description,

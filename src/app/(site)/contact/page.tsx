@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: { absolute: "Contact Target Transportation | Book a Taxi 24/7" },
   description:
     "Call or WhatsApp +966 50 287 8792 or email info@targettransportation.co to book a taxi or ask a question. We answer 24/7.",
-  alternates: { canonical: "/contact/" },
+  alternates: { canonical: "/contact/", languages: { en: "/contact/", ar: "/ar/contact/", "x-default": "/contact/" } },
 };
 
 const cards = [

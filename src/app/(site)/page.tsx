@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title: { absolute: "Khobar to Bahrain Taxi | Reliable 24/7 Airport & City Rides" },
   description:
     "Book your Khobar to Bahrain Taxi now! 24/7 service, fixed 300 SAR fare, air-conditioned cars & pro drivers. WhatsApp to reserve instantly.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { en: "/", ar: "/ar/", "x-default": "/" } },
   openGraph: {
     title: "Khobar to Bahrain Taxi | Reliable 24/7 Airport & City Rides",
     description: "Book your Khobar to Bahrain Taxi now! 24/7 service, fixed 300 SAR fare, air-conditioned cars & pro drivers.",

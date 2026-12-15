@@ -56,6 +56,14 @@ npm start
 Admin panel → **Pages & Blog** → **+ New page**. Choose a region under "Show in Services menu"
 to list it in the menu. The page, sitemap entry and SEO tags are generated automatically.
 
+## Arabic pages (/ar/)
+
+- UI text for both languages: `src/lib/i18n.ts`.
+- Arabic route pages: `src/content/ar/<slug>.json`, using the same slug as the English page. Add a file and the page,
+  menu entry, sitemap entry and hreflang links (English ⇄ Arabic) appear on the next build.
+- Arabic home, services and contact: `src/app/ar/`.
+- Arabic pages are not edited from the admin panel yet.
+
 ## Re-import from WordPress
 
 While the WordPress site is still online, `../_wp/` contains the export scripts:

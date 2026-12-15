@@ -1,0 +1,153 @@
+import type { Region } from "./site";
+
+export type Locale = "en" | "ar";
+
+/** Path of a route page in a language. The English Khobar to Bahrain page is the homepage, as on WordPress. */
+export const localeHref = (locale: Locale, slug: string) =>
+  locale === "ar" ? `/ar/${slug}/` : slug === "khobar-to-bahrain-taxi" ? "/" : `/${slug}/`;
+
+export const regionNames: Record<Locale, Record<Region, string>> = {
+  en: {
+    "Bahrain & Qatar": "Bahrain & Qatar",
+    "Kuwait, UAE & GCC": "Kuwait, UAE & GCC",
+    "Dammam & Khobar": "Dammam & Khobar",
+    "Riyadh & Jubail": "Riyadh & Jubail",
+    "Jeddah, Makkah & Madinah": "Jeddah, Makkah & Madinah",
+  },
+  ar: {
+    "Bahrain & Qatar": "البحرين وقطر",
+    "Kuwait, UAE & GCC": "الكويت والإمارات والخليج",
+    "Dammam & Khobar": "الدمام والخبر",
+    "Riyadh & Jubail": "الرياض والجبيل",
+    "Jeddah, Makkah & Madinah": "جدة ومكة والمدينة",
+  },
+};
+
+const en = {
+  home: "Home",
+  about: "About",
+  services: "Services",
+  allServices: "All services",
+  blog: "Blog",
+  contact: "Contact Us",
+  bookNow: "Book Now",
+  bookOnWhatsApp: "Book on WhatsApp",
+  callUs: "Call Us",
+  openMenu: "Open menu",
+  closeMenu: "Close menu",
+  topBar: "24/7 taxi service across Saudi Arabia & the GCC",
+  switchLabel: "العربية",
+  switchLang: "ar" as Locale,
+  // Footer
+  footerAbout:
+    "Comfortable, safe and reliable taxi service across Saudi Arabia, Bahrain, Qatar, Kuwait and the UAE, with premium GMC vehicles and professional drivers, 24/7.",
+  company: "Company",
+  aboutUs: "About Us",
+  blogNews: "Blog & News",
+  popularRoutes: "Popular Routes",
+  contactTitle: "Contact",
+  address: "22 St, Al Aqrabiyah, Al Khobar 34445, Saudi Arabia",
+  rights: "All rights reserved.",
+  footerTag: "Taxi service in Saudi Arabia, Bahrain & the GCC",
+  whatsappChat: "Chat with us on WhatsApp",
+  // Route pages
+  relatedRoutes: "Related routes",
+  popularRoutesSide: "Our popular routes",
+  faqTitle: "Frequently Asked Questions",
+  heroPoints: ["Fixed fares", "Professional drivers", "Premium GMC vehicles", "Available 24/7"],
+  ctaTitle: "Ready to book your ride?",
+  ctaText: "Share your pickup, destination, date and passengers. We confirm your fare and driver details quickly, day or night.",
+  call: "Call",
+  // Booking form
+  form: {
+    title: "Book Your Ride",
+    pickup: "Pickup location *",
+    pickupPh: "e.g. Al Khobar, hotel or airport",
+    dropoff: "Drop-off location *",
+    dropoffPh: "e.g. Manama, Bahrain",
+    date: "Date",
+    time: "Time",
+    passengers: "Passengers",
+    vehicle: "Vehicle",
+    vehicles: ["GMC Yukon", "GMC Yukon XL", "SUV", "Sedan", "Van", "Not Sure"],
+    name: "Your name",
+    phone: "Phone / WhatsApp *",
+    email: "Email (for confirmation)",
+    notes: "Notes (flight no., luggage…)",
+    invalidPhone: "Please enter a valid phone / WhatsApp number.",
+    send: "Send booking request",
+    sending: "Sending…",
+    note: "We reply with your fare and driver details. No payment needed to request.",
+    doneTitle: "Booking request received",
+    doneThanks: "Thank you",
+    doneText: "Our team will contact you on {phone} shortly to confirm the fare and driver details.",
+    doneEmail: "A copy has been sent to your email.",
+    doneWa: "If WhatsApp opened, press send there for the fastest reply.",
+    another: "Book another ride",
+  },
+};
+
+export type Dict = typeof en;
+
+const ar: Dict = {
+  home: "الرئيسية",
+  about: "من نحن",
+  services: "خدماتنا",
+  allServices: "جميع الخدمات",
+  blog: "المدونة",
+  contact: "اتصل بنا",
+  bookNow: "احجز الآن",
+  bookOnWhatsApp: "احجز عبر واتساب",
+  callUs: "اتصل بنا",
+  openMenu: "فتح القائمة",
+  closeMenu: "إغلاق القائمة",
+  topBar: "خدمة تاكسي على مدار الساعة في السعودية ودول الخليج",
+  switchLabel: "English",
+  switchLang: "en",
+  footerAbout:
+    "خدمة تاكسي خاصة مريحة وآمنة وموثوقة في السعودية والبحرين وقطر والكويت والإمارات، بسيارات GMC فاخرة وسائقين محترفين على مدار الساعة.",
+  company: "الشركة",
+  aboutUs: "من نحن",
+  blogNews: "المدونة",
+  popularRoutes: "أشهر الرحلات",
+  contactTitle: "تواصل معنا",
+  address: "شارع 22، العقربية، الخبر 34445، المملكة العربية السعودية",
+  rights: "جميع الحقوق محفوظة.",
+  footerTag: "خدمة تاكسي في السعودية والبحرين ودول الخليج",
+  whatsappChat: "تواصل معنا عبر واتساب",
+  relatedRoutes: "رحلات ذات صلة",
+  popularRoutesSide: "أشهر رحلاتنا",
+  faqTitle: "الأسئلة الشائعة",
+  heroPoints: ["أسعار ثابتة", "سائقون محترفون", "سيارات GMC فاخرة", "متاح 24/7"],
+  ctaTitle: "جاهز لحجز رحلتك؟",
+  ctaText: "أرسل لنا موقع الانطلاق والوجهة والتاريخ وعدد الركاب، وسنؤكد لك السعر وبيانات السائق بسرعة، ليلاً أو نهاراً.",
+  call: "اتصل",
+  form: {
+    title: "احجز رحلتك",
+    pickup: "موقع الانطلاق *",
+    pickupPh: "مثال: الخبر، فندق أو مطار",
+    dropoff: "الوجهة *",
+    dropoffPh: "مثال: المنامة، البحرين",
+    date: "التاريخ",
+    time: "الوقت",
+    passengers: "عدد الركاب",
+    vehicle: "السيارة",
+    vehicles: ["GMC Yukon", "GMC Yukon XL", "SUV", "سيدان", "فان", "غير متأكد"],
+    name: "الاسم",
+    phone: "رقم الجوال / واتساب *",
+    email: "البريد الإلكتروني (للتأكيد)",
+    notes: "ملاحظات (رقم الرحلة، الأمتعة…)",
+    invalidPhone: "يرجى إدخال رقم جوال أو واتساب صحيح.",
+    send: "إرسال طلب الحجز",
+    sending: "جارٍ الإرسال…",
+    note: "سنرد عليك بالسعر وبيانات السائق. لا حاجة للدفع عند الطلب.",
+    doneTitle: "تم استلام طلب الحجز",
+    doneThanks: "شكراً لك",
+    doneText: "سيتواصل معك فريقنا على الرقم {phone} قريباً لتأكيد السعر وبيانات السائق.",
+    doneEmail: "تم إرسال نسخة إلى بريدك الإلكتروني.",
+    doneWa: "إذا فُتح واتساب، اضغط إرسال هناك للحصول على أسرع رد.",
+    another: "حجز رحلة أخرى",
+  },
+};
+
+export const dict: Record<Locale, Dict> = { en, ar };
