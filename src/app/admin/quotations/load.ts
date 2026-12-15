@@ -18,9 +18,9 @@ export async function loadVehicles(): Promise<CatalogVehicle[]> {
 export type BuilderSettings = DocSettings & { minMarginPercent: number; defaults: Record<"en" | "ar", { inclusions: string[]; exclusions: string[]; terms: string[] }> };
 
 export function docSettings(s: CompanySettings): BuilderSettings {
-  const { displayName, legalName, tagline, logo, address, website, email, whatsapp, phone, taxNumber, crNumber, brandColor, accentColor, paymentTerms, footerNote, minMarginPercent } = s;
+  const { displayName, legalName, tagline, logo, address, website, email, whatsapp, phone, taxNumber, crNumber, brandColor, accentColor, paymentTerms, footerNote, minMarginPercent, signature, stamp, signatoryName, signatoryTitle } = s;
   return {
-    displayName, legalName, tagline, logo, address, website, email, whatsapp, phone, taxNumber, crNumber, brandColor, accentColor, paymentTerms, footerNote, minMarginPercent,
+    displayName, legalName, tagline, logo, address, website, email, whatsapp, phone, taxNumber, crNumber, brandColor, accentColor, paymentTerms, footerNote, minMarginPercent, signature, stamp, signatoryName, signatoryTitle,
     defaults: { en: { inclusions: s.inclusions, exclusions: s.exclusions, terms: s.terms }, ar: { inclusions: s.inclusionsAr, exclusions: s.exclusionsAr, terms: s.termsAr } },
   };
 }

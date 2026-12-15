@@ -34,6 +34,10 @@ export type DocSettings = {
   accentColor: string;
   paymentTerms: string;
   footerNote: string;
+  signature?: string;
+  stamp?: string;
+  signatoryName?: string;
+  signatoryTitle?: string;
 };
 
 export type DocData = {
@@ -55,6 +59,10 @@ export type DocData = {
   terms: string[];
   customerNotes: string;
   acceptedOption?: string | null;
+  /** Customer acceptance signed on the quotation link. */
+  customerSignature?: string | null;
+  signedName?: string | null;
+  signedAt?: string | null;
 };
 
 const L = {
@@ -517,17 +525,34 @@ export default function QuoteDocument({ data, settings }: { data: DocData; setti
       <section className="qd-section mt-8 grid grid-cols-2 gap-10 text-[11px]">
         <div>
           <p className="font-semibold text-slate-800">{t.acceptance}</p>
-          {[t.name, t.signature, t.signDate].map((k) => (
-            <div key={k} className="mt-5 flex items-end gap-2">
-              <span className="w-16 shrink-0 text-slate-500">{k}</span>
-              <span className="flex-1 border-b border-slate-400" />
-            </div>
-          ))}
+          {data.customerSignature ? (
+            <>
+              <div className="mt-2 flex h-16 items-end border-b border-slate-400">
+                <img src={data.customerSignature} alt={t.signature} className="max-h-16 max-w-[70%] object-contain" />
+              </div>
+              <p className="mt-1 text-slate-700"><bdi>{data.signedName}</bdi></p>
+              {data.signedAt && <p className="text-slate-500">{t.signDate}: {fmtDay(data.signedAt, lang)}</p>}
+            </>
+          ) : (
+            [t.name, t.signature, t.signDate].map((k) => (
+              <div key={k} className="mt-5 flex items-end gap-2">
+                <span className="w-16 shrink-0 text-slate-500">{k}</span>
+                <span className="flex-1 border-b border-slate-400" />
+              </div>
+            ))
+          )}
         </div>
         <div>
           <p className="font-semibold text-slate-800"><bdi>{t.forCompany(company)}</bdi></p>
-          <div className="mt-14 border-b border-slate-400" />
-          <p className="mt-1 text-slate-500">{t.authorised}</p>
+          <div className="relative mt-2 flex h-16 items-end border-b border-slate-400">
+            {settings.stamp && <img src={settings.stamp} alt="" className="absolute end-0 bottom-[-14px] max-h-24 max-w-[45%] rotate-[-6deg] object-contain opacity-85" />}
+            {settings.signature && <img src={settings.signature} alt={t.authorised} className="relative max-h-16 max-w-[65%] object-contain" />}
+          </div>
+          {settings.signatoryName ? (
+            <p className="mt-1 text-slate-700"><bdi>{settings.signatoryName}</bdi>{settings.signatoryTitle && <span className="text-slate-500"> · <bdi>{settings.signatoryTitle}</bdi></span>}</p>
+          ) : (
+            <p className="mt-1 text-slate-500">{t.authorised}</p>
+          )}
         </div>
       </section>
 

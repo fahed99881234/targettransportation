@@ -34,6 +34,10 @@ export type CompanySettings = {
   termsAr: string[];
   paymentTerms: string;
   footerNote: string;
+  signature: string; // image URL or PNG data URL, shown as the authorised signature
+  stamp: string; // company stamp image
+  signatoryName: string;
+  signatoryTitle: string;
 };
 
 export const defaultSettings: CompanySettings = {
@@ -72,6 +76,10 @@ export const defaultSettings: CompanySettings = {
   ],
   paymentTerms: "",
   footerNote: "Thank you for your trust.",
+  signature: "",
+  stamp: "",
+  signatoryName: "",
+  signatoryTitle: "",
 };
 
 export async function getSettings(): Promise<CompanySettings> {

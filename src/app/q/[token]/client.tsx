@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import SignaturePad from "@/components/SignaturePad";
 import { respondToQuote } from "../actions";
 
 /** Sets the tab title, which browsers use as the file name for "Save as PDF". */
@@ -34,19 +35,25 @@ export function AutoPrint() {
 
 type Opt = { id: string; label: string; recommended: boolean };
 
-export function Respond({ token, lang, options }: { token: string; lang: "en" | "ar"; options: Opt[] }) {
+export function Respond({ token, lang, options, customerName }: { token: string; lang: "en" | "ar"; options: Opt[]; customerName: string }) {
   const ar = lang === "ar";
   const router = useRouter();
   const [choice, setChoice] = useState(options.find((o) => o.recommended)?.id ?? options[0]?.id ?? "");
   const [note, setNote] = useState("");
+  const [sig, setSig] = useState("");
+  const [name, setName] = useState(customerName);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
 
   const send = (decision: "accept" | "reject") => {
     if (decision === "reject" && !confirm(ar ? "هل تريد رفض هذا العرض؟" : "Decline this quotation?")) return;
+    if (decision === "accept" && (!name.trim() || !sig)) {
+      setErr(ar ? "يرجى كتابة اسمك والتوقيع في المربع لقبول العرض." : "Please type your name and sign in the box to accept.");
+      return;
+    }
     setErr("");
     start(async () => {
-      const r = await respondToQuote(token, decision, choice, note);
+      const r = await respondToQuote(token, decision, choice, note, sig, name);
       if (!r.ok) setErr(r.error);
       else router.refresh();
     });
@@ -70,6 +77,18 @@ export function Respond({ token, lang, options }: { token: string; lang: "en" | 
         {ar ? "ملاحظة (اختياري)" : "Note (optional)"}
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
       </label>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm text-slate-600">
+          {ar ? "الاسم الكامل" : "Full name"}
+          <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        </label>
+        <div className="text-sm text-slate-600">
+          {ar ? "التوقيع" : "Signature"}
+          <div className="mt-1">
+            <SignaturePad onChange={setSig} height={130} hint={ar ? "وقّع هنا بإصبعك أو بالماوس" : "Sign here with your finger or mouse"} clearLabel={ar ? "مسح" : "Clear"} />
+          </div>
+        </div>
+      </div>
       {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{err}</p>}
       <div className="mt-4 flex flex-wrap gap-3">
         <button disabled={pending} onClick={() => send("accept")} className="rounded-lg bg-green-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60">

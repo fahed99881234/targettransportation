@@ -372,6 +372,9 @@ export type QuotationRow = {
   accepted_option: string | null;
   response_note: string | null;
   booking_id: string | null;
+  customer_signature?: string | null;
+  signed_name?: string | null;
+  signed_at?: string | null;
 };
 
 /** Route text for lists: "Riyadh → Dubai". */
@@ -434,6 +437,9 @@ export function rowToDoc(q: QuotationRow, customer: { name: string; company: str
     terms: q.terms,
     customerNotes: q.customer_notes ?? "",
     acceptedOption: q.accepted_option,
+    customerSignature: q.customer_signature ?? null,
+    signedName: q.signed_name ?? null,
+    signedAt: q.signed_at ?? null,
   };
 }
 

@@ -4,6 +4,7 @@ import { getSettings } from "@/lib/tbms";
 import { saveSettings } from "../tbms-actions";
 import { btnPrimary, Card, inputCls, labelCls, Notice, PageHeader } from "../ui";
 import ImageField from "../vehicles/[id]/ImageField";
+import SignatureField from "./SignatureField";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   await requireAdmin();
@@ -54,6 +55,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <input type="color" name="accentColor" defaultValue={s.accentColor} className="mt-1 block h-10 w-24 rounded-lg border border-black/10" />
             </label>
             {f("footerNote", "Footer message", { wide: true })}
+          </div>
+        </Card>
+
+        <Card title="Signature & stamp on quotations">
+          <p className="mb-4 text-sm text-ink/60">Shown under “For ${s.displayName}” on every quotation. Draw it by hand with the mouse or your finger, or upload a scan (PNG with transparent background looks best).</p>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <SignatureField name="signature" label="Authorised signature" defaultValue={s.signature} />
+            <SignatureField name="stamp" label="Company stamp (optional)" defaultValue={s.stamp} allowDraw={false} />
+            {f("signatoryName", "Signed by (name)", { placeholder: "e.g. Fahad Irshad" })}
+            {f("signatoryTitle", "Title", { placeholder: "e.g. Operations Manager" })}
           </div>
         </Card>
 

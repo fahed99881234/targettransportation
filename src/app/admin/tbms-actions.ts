@@ -40,6 +40,13 @@ const n = (v: unknown, min = 0, max = 1e12) => {
 };
 const list = (v: unknown, max = 30, len = 300) =>
   (Array.isArray(v) ? v : []).map((x) => s(x, len)).filter(Boolean).slice(0, max);
+/** Image URL (https or site path) or a drawn PNG data URL up to ~150 KB. */
+const image = (v: unknown) => {
+  const x = typeof v === "string" ? v.trim() : "";
+  if (/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 200_000) return x;
+  if (/^(https:\/\/|\/)[^\s"<>]{1,500}$/.test(x)) return x;
+  return "";
+};
 const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
 
 // ───────────── Sanitising the builder input ─────────────
@@ -581,6 +588,10 @@ export async function saveSettings(form: FormData) {
     termsAr: lines("termsAr"),
     paymentTerms: s(form.get("paymentTerms"), 1000),
     footerNote: s(form.get("footerNote"), 300),
+    signature: image(form.get("signature")),
+    stamp: image(form.get("stamp")),
+    signatoryName: s(form.get("signatoryName"), 80),
+    signatoryTitle: s(form.get("signatoryTitle"), 80),
   };
   const { error } = await adminDb().from("company_settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
   if (error) redirect(`/admin/settings/?error=${encodeURIComponent(error.message + " — did you run supabase/tbms.sql?")}`);

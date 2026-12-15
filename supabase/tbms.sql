@@ -187,3 +187,8 @@ create table if not exists public.rate_cards (
 );
 create index if not exists rate_cards_active_idx on public.rate_cards (active);
 alter table public.rate_cards enable row level security;
+
+-- ───────────────────────── Customer signature on acceptance ─────────────────────────
+alter table public.quotations add column if not exists customer_signature text;  -- PNG data URL drawn on the quotation link
+alter table public.quotations add column if not exists signed_name        text;
+alter table public.quotations add column if not exists signed_at          timestamptz;

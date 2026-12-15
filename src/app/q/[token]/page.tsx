@@ -81,7 +81,7 @@ export default async function CustomerQuote({ params, searchParams }: { params: 
 
       {canRespond && (
         <div className="no-print mx-auto max-w-[210mm] px-4 pb-12">
-          <Respond token={token} lang={q.language} options={shown.map((o) => ({ id: o.id, label: `${o.title}${o.vehicleName ? " – " + o.vehicleName : ""}`, recommended: o.recommended }))} />
+          <Respond token={token} lang={q.language} customerName={q.customers?.name ?? ""} options={shown.map((o) => ({ id: o.id, label: `${o.title}${o.vehicleName ? " – " + o.vehicleName : ""}`, recommended: o.recommended }))} />
         </div>
       )}
     </div>
