@@ -9,7 +9,7 @@ import { canOptimize, regions, serviceHref } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: "Services - targettransportation.co" },
   description:
-    "From local city rides to long-distance journeys, Target Transportation provides convenient taxi transportation across Saudi Arabia, Bahrain and Qatar.",
+    "From local city rides to long-distance journeys, Target Transportation provides convenient taxi transportation across Saudi Arabia, Bahrain, Qatar, Kuwait and the UAE.",
   alternates: { canonical: "/services/" },
 };
 
@@ -27,7 +27,7 @@ export default async function ServicesPage() {
       <section className="bg-navy">
         <div className="mx-auto max-w-7xl px-4 py-16 md:py-24">
           <p className="eyebrow !text-gold">Our services</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-bold !text-white md:text-5xl">Taxi routes across Saudi Arabia, Bahrain &amp; Qatar</h1>
+          <h1 className="mt-3 max-w-3xl text-4xl font-bold !text-white md:text-5xl">Taxi routes across Saudi Arabia &amp; the GCC</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/70">
             From local city rides to long-distance journeys, Target Transportation provides convenient transportation
             across Saudi Arabia to help you reach your destination.

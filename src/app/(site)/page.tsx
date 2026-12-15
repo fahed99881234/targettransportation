@@ -129,7 +129,7 @@ export default function Home() {
             </h1>
             <p className="mt-6 max-w-xl text-lg text-white/75">
               Comfortable, safe and reliable taxis with premium GMC vehicles and professional drivers — for airport
-              transfers, city rides and cross-border trips to Bahrain and Qatar.
+              transfers, city rides and cross-border trips to Bahrain, Qatar, Kuwait and the UAE.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={waLink()} target="_blank" rel="noopener" className="btn-gold">

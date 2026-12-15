@@ -11,6 +11,9 @@ const popularSlugs = [
   "khobar-to-dammam-airport-taxi",
   "taxi-qatar-to-riyadh",
   "madinah-taxi-service",
+  "dammam-to-kuwait-taxi",
+  "dammam-to-dubai-taxi",
+  "gcc-taxi-service",
 ];
 
 export default function Footer({ services }: { services: ServiceLink[] }) {
@@ -23,7 +26,7 @@ export default function Footer({ services }: { services: ServiceLink[] }) {
             <Image src={site.logo} alt={site.name} width={150} height={50} className="h-10 w-auto" />
           </div>
           <p className="mt-5 text-sm leading-7">
-            Comfortable, safe and reliable taxi service across Saudi Arabia, Bahrain and Qatar, with premium GMC
+            Comfortable, safe and reliable taxi service across Saudi Arabia, Bahrain, Qatar, Kuwait and the UAE, with premium GMC
             vehicles and professional drivers, 24/7.
           </p>
           <div className="mt-5 flex gap-3">
@@ -83,7 +86,7 @@ export default function Footer({ services }: { services: ServiceLink[] }) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs sm:flex-row">
           <p>© 2026 {site.name}. All rights reserved.</p>
-          <p>Taxi service in Saudi Arabia, Bahrain &amp; Qatar</p>
+          <p>Taxi service in Saudi Arabia, Bahrain &amp; the GCC</p>
         </div>
       </div>
     </footer>

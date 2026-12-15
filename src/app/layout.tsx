@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | Taxi Service Across Saudi Arabia`, template: `%s` },
   description:
-    "Comfortable, safe and reliable taxi service across Saudi Arabia, Bahrain and Qatar with premium GMC vehicles and professional drivers. Book 24/7 on WhatsApp.",
+    "Comfortable, safe and reliable taxi service across Saudi Arabia, Bahrain, Qatar, Kuwait and the UAE with premium GMC vehicles and professional drivers. Book 24/7 on WhatsApp.",
   openGraph: { siteName: "targettransportation.co", locale: "en_US", type: "website" },
   twitter: { card: "summary_large_image" },
   verification: { google: "pdk8ZfQ9MQBqnaLAFCn0Gb1wrO6QZWWjlll6zJPOPp4" },
@@ -27,7 +27,7 @@ const businessJsonLd = {
   image: site.url + site.logo,
   telephone: site.phone,
   email: site.email,
-  areaServed: ["Saudi Arabia", "Bahrain", "Qatar"],
+  areaServed: ["Saudi Arabia", "Bahrain", "Qatar", "Kuwait", "United Arab Emirates", "Oman"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "22 St, Al Aqrabiyah",

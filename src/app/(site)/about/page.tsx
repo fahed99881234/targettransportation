@@ -38,7 +38,7 @@ export default function AboutPage() {
           <p className="eyebrow !text-gold">About us</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold !text-white md:text-5xl">A professional taxi service you can rely on</h1>
           <p className="mt-5 max-w-2xl text-lg text-white/70">
-            Safe, comfortable and on-time transportation across Saudi Arabia, Bahrain and Qatar.
+            Safe, comfortable and on-time transportation across Saudi Arabia, Bahrain, Qatar, Kuwait and the UAE.
           </p>
         </div>
       </section>

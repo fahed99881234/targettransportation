@@ -56,8 +56,8 @@ export default function Header({ services }: { services: ServiceLink[] }) {
                   >
                     Services <ChevronIcon className="h-4 w-4 transition group-hover:rotate-180" />
                   </Link>
-                  <div className="invisible absolute left-1/2 top-full w-[860px] -translate-x-1/2 pt-3 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                    <div className="grid grid-cols-4 gap-6 rounded-2xl border border-black/5 bg-white p-6 shadow-2xl">
+                  <div className="invisible absolute left-1/2 top-full w-[min(1100px,calc(100vw-2rem))] -translate-x-1/2 pt-3 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                    <div className="grid grid-cols-5 gap-6 rounded-2xl border border-black/5 bg-white p-6 shadow-2xl">
                       {regions.map((r) => (
                         <div key={r}>
                           <p className="eyebrow mb-3">{r}</p>
