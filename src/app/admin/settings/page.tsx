@@ -125,6 +125,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </Card>
 
+        <Card title="Invoices">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {f("invoiceDueDays", "Payment due after (days)", { type: "number", hint: "Due date on a new invoice = issue date + these days. 0 = due on receipt." })}
+            <label className={`${labelCls} sm:col-span-2`}>
+              Bank / payment details (shown on every invoice)
+              <textarea name="bankDetails" rows={4} defaultValue={s.bankDetails} className={inputCls} placeholder={"Bank: …\nAccount name: …\nIBAN: SA…"} />
+            </label>
+          </div>
+        </Card>
+
         <div className="sticky bottom-0 -mx-4 bg-slate-50/95 px-4 py-3 backdrop-blur sm:mx-0">
           <button className={btnPrimary}>Save settings</button>
         </div>

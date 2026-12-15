@@ -21,6 +21,7 @@ export function docSettings(s: CompanySettings): BuilderSettings {
   const { displayName, legalName, tagline, logo, address, website, email, whatsapp, phone, taxNumber, crNumber, brandColor, accentColor, paymentTerms, footerNote, minMarginPercent, signature, stamp, signatoryName, signatoryTitle } = s;
   return {
     displayName, legalName, tagline, logo, address, website, email, whatsapp, phone, taxNumber, crNumber, brandColor, accentColor, paymentTerms, footerNote, minMarginPercent, signature, stamp, signatoryName, signatoryTitle,
+    bankDetails: s.bankDetails,
     defaults: { en: { inclusions: s.inclusions, exclusions: s.exclusions, terms: s.terms }, ar: { inclusions: s.inclusionsAr, exclusions: s.exclusionsAr, terms: s.termsAr } },
   };
 }

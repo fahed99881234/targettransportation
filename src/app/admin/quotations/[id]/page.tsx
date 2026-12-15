@@ -79,6 +79,11 @@ export default async function EditQuotation({ params }: { params: Promise<{ id: 
           </p>
         </div>
         <div className="flex gap-2">
+          {(q.status === "accepted" || q.status === "converted") && (
+            <Link href={`/admin/invoices/new/?quotation=${q.id}`} className="rounded-lg bg-gold px-3.5 py-2 text-sm font-semibold text-navy hover:bg-gold-dark hover:text-white">
+              Create invoice
+            </Link>
+          )}
           <form action={duplicateQuotation.bind(null, q.id)}>
             <button className="rounded-lg border border-black/10 bg-white px-3.5 py-2 text-sm text-navy hover:bg-cream">Duplicate</button>
           </form>

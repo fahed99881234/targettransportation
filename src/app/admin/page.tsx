@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { headlineOption, isoDaysAgo, money, optionTotals, riyadhToday, routeText, statusBadge, statusLabel, type QuotationRow } from "@/lib/quote";
 import { adminDb } from "@/lib/supabase";
 import { expireOldQuotes } from "@/lib/tbms";
+import { invoiceTotalsByCurrency } from "./invoices/load";
 import { btnGold, btnSecondary, Card, Empty, fmtDate, PageHeader, SetupNeeded } from "./ui";
 
 type QuoteLite = Pick<QuotationRow, "id" | "number" | "status" | "created_at" | "currency" | "journey" | "options" | "vat_percent" | "accepted_option" | "responded_at"> & {
@@ -16,7 +17,7 @@ export default async function Dashboard() {
   const today = riyadhToday();
   const monthStart = today.slice(0, 8) + "01";
 
-  const [newReq, upcoming, quotes, activity] = await Promise.all([
+  const [newReq, upcoming, quotes, activity, invoices] = await Promise.all([
     db.from("bookings").select("id", { count: "exact", head: true }).eq("status", "new"),
     db
       .from("bookings")
@@ -32,6 +33,7 @@ export default async function Dashboard() {
       .order("created_at", { ascending: false })
       .limit(500),
     db.from("audit_logs").select("created_at, actor, action, entity, entity_id").order("created_at", { ascending: false }).limit(12),
+    db.from("invoices").select("status, currency, total_minor, due_date, payments(kind, amount_minor)").eq("status", "issued").limit(2000),
   ]);
 
   if (quotes.error) {
@@ -55,6 +57,10 @@ export default async function Dashboard() {
   }
   const conversion = decided.length ? Math.round((won.length / decided.length) * 100) : null;
 
+  // Invoices table may not exist yet if tbms.sql was not re-run: then the tile shows "—".
+  const owed = Object.entries(invoiceTotalsByCurrency((invoices.data ?? []) as unknown as Parameters<typeof invoiceTotalsByCurrency>[0])).filter(([, t]) => t.outstanding > 0);
+  const overdue = owed.reduce((a, [, t]) => a + (t.overdue > 0 ? 1 : 0), 0);
+
   const kpis = [
     { label: "New website requests", value: String(newReq.count ?? 0), href: "/admin/bookings/?status=new", hint: "Waiting for a quotation" },
     { label: "Open quotations", value: String(open.length), href: "/admin/quotations/?status=open", hint: "Sent, waiting for the customer" },
@@ -63,6 +69,12 @@ export default async function Dashboard() {
       value: valueByCur.size ? [...valueByCur].map(([c, v]) => money(v, c as QuoteLite["currency"])).join(" + ") : "—",
       href: "/admin/quotations/?status=accepted",
       hint: `${wonThisMonth.length} quotation${wonThisMonth.length === 1 ? "" : "s"}, incl. VAT`,
+    },
+    {
+      label: "Unpaid invoices",
+      value: owed.length ? owed.map(([c, v]) => money(v.outstanding, c as QuoteLite["currency"])).join(" + ") : "—",
+      href: "/admin/invoices/?status=unpaid",
+      hint: overdue ? "Some are past the due date" : "Balance still to collect",
     },
     { label: "Conversion (90 days)", value: conversion === null ? "—" : `${conversion}%`, href: "/admin/quotations/", hint: `${won.length} won of ${decided.length} decided` },
   ];
@@ -80,7 +92,7 @@ export default async function Dashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {kpis.map((k) => (
           <Link key={k.label} href={k.href} className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm transition hover:border-gold/40">
             <p className="text-xs font-medium uppercase tracking-wider text-ink/55">{k.label}</p>

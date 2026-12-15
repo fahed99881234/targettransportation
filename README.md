@@ -84,7 +84,7 @@ node download.js _images.txt ../web/public
    then change the DNS records at your domain registrar as Vercel shows.
 4. In Google Search Console, submit `https://www.targettransportation.co/sitemap.xml`.
 
-## Business admin (quotations, customers, vehicles)
+## Business admin (quotations, invoices, customers, vehicles)
 
 One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schema.sql`). It is safe to run again.
 
@@ -97,8 +97,13 @@ One-time setup: run `supabase/tbms.sql` in Supabase → SQL Editor (after `schem
 - **Vehicles** (`/admin/vehicles/`): fleet catalogue (photo, capacity, features). Plates and internal notes never appear on quotations.
 - **Pricing** (`/admin/pricing/`): rate list with the price per route, vehicle and trip type, plus internal cost and margin. Place names take comma-separated spellings (English and Arabic); "both directions" reuses the price for the return route. The builder's "Price from rate list" button fills a vehicle option from here.
 - **Automatic drafts**: every website booking request becomes a **draft** quotation (customer, route, date, passengers, vehicle, cross-border guess), priced from the rate list when the route is there. The team email links to it. Drafts are never sent automatically; switch this off under Settings.
-- **Settings** (`/admin/settings/`): company details, colours, logo, VAT %, validity, default inclusions / terms (English and Arabic).
+- **Invoices** (`/admin/invoices/`): create from an accepted quotation, a confirmed booking, a customer, or blank. Lines (with discount lines), VAT, due date, English or Arabic.
+  - A **draft** can be edited and has no number; **Issue** gives it the next `INV-YYYY-NNNNN` number and locks it. A wrong issued invoice is **voided** with a reason (after refunding any payment), never deleted.
+  - **Payments and refunds** get their own receipt numbers (`RCT-…`, `RFD-…`), with method, reference and date. Status (unpaid, partly paid, paid, refunded) and balance are calculated from them. The list shows invoiced, collected, outstanding and overdue totals per currency.
+  - Customer link `/i/<token>/` shows the invoice (PDF download) and its receipts (`/i/<token>/r/<receipt>/`). Drafts are never shown to customers.
+  - When the company VAT number is set in Settings and VAT > 0, the document is a **Tax Invoice** with the ZATCA phase-1 QR code (seller, VAT no., time, total, VAT). Phase-2 (Fatoora portal) integration is not built.
+- **Settings** (`/admin/settings/`): company details, colours, logo, VAT %, validity, default inclusions / terms (English and Arabic), invoice due days and bank details.
 
 Money is stored as integers in minor units (halalas, fils) — see `src/lib/quote.ts`. Every important action is written to `audit_logs`.
 
-Not built yet: drivers and dispatch, invoices and payments, reports export, staff roles (all admins have full access).
+Not built yet: drivers and dispatch, reports export, ZATCA phase-2 e-invoicing, staff roles (all admins have full access).

@@ -592,6 +592,8 @@ export async function saveSettings(form: FormData) {
     stamp: image(form.get("stamp")),
     signatoryName: s(form.get("signatoryName"), 80),
     signatoryTitle: s(form.get("signatoryTitle"), 80),
+    invoiceDueDays: n(form.get("invoiceDueDays"), 0, 365),
+    bankDetails: s(form.get("bankDetails"), 600),
   };
   const { error } = await adminDb().from("company_settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
   if (error) redirect(`/admin/settings/?error=${encodeURIComponent(error.message + " — did you run supabase/tbms.sql?")}`);

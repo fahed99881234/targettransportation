@@ -38,6 +38,8 @@ export type CompanySettings = {
   stamp: string; // company stamp image
   signatoryName: string;
   signatoryTitle: string;
+  invoiceDueDays: number; // due date = issue date + this
+  bankDetails: string; // shown on invoices under "Payment details"
 };
 
 export const defaultSettings: CompanySettings = {
@@ -80,6 +82,8 @@ export const defaultSettings: CompanySettings = {
   stamp: "",
   signatoryName: "",
   signatoryTitle: "",
+  invoiceDueDays: 7,
+  bankDetails: "",
 };
 
 export async function getSettings(): Promise<CompanySettings> {
@@ -174,7 +178,7 @@ export async function findOrCreateCustomer(input: { name?: string; phone?: strin
 }
 
 /** QT-2026-00001, CU-2026-00001, BK-2026-00001 … from the database counter. */
-export async function nextNumber(prefix: "QT" | "CU" | "BK"): Promise<string> {
+export async function nextNumber(prefix: "QT" | "CU" | "BK" | "INV" | "RCT" | "RFD"): Promise<string> {
   const { data, error } = await adminDb().rpc("next_doc_number", { p_prefix: prefix });
   if (error || !data) throw new Error("Could not create a document number. Did you run supabase/tbms.sql? " + (error?.message ?? ""));
   return data as string;

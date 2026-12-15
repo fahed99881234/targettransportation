@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { currencies, headlineOption, money, optionTotals, routeText, statusBadge, statusLabel, type Currency, type QuotationRow } from "@/lib/quote";
+import { paymentSummary, payStatusBadge, payStatusLabel, type InvoiceRow, type PaymentRow } from "@/lib/invoice";
 import { adminDb } from "@/lib/supabase";
 import { customerTypes, type Customer } from "@/lib/tbms";
 import { ConfirmButton } from "../../bookings/BookingControls";
@@ -21,16 +22,24 @@ export default async function CustomerPage({ params, searchParams }: { params: P
   let c: Customer | null = null;
   let quotes: QuotationRow[] = [];
   let bookings: Booking[] = [];
+  let invoices: (InvoiceRow & { payments: PaymentRow[] })[] = [];
   if (!isNew) {
-    const [cr, qr, br] = await Promise.all([
+    const [cr, qr, br, ir] = await Promise.all([
       db.from("customers").select("*").eq("id", id).maybeSingle(),
       db.from("quotations").select("*").eq("customer_id", id).order("created_at", { ascending: false }).limit(100),
       db.from("bookings").select("id, created_at, pickup, dropoff, travel_date, status, vehicle, amount_minor, currency").eq("customer_id", id).order("created_at", { ascending: false }).limit(100),
+      db.from("invoices").select("*, payments(kind, amount_minor)").eq("customer_id", id).order("created_at", { ascending: false }).limit(100),
     ]);
     if (!cr.data) notFound();
     c = cr.data as Customer;
     quotes = (qr.data ?? []) as QuotationRow[];
     bookings = (br.data ?? []) as Booking[];
+    invoices = (ir.data ?? []) as typeof invoices;
+  }
+  const owed = new Map<string, number>();
+  for (const i of invoices) {
+    const b = paymentSummary(i, i.payments ?? []).balance;
+    if (i.status === "issued" && b > 0) owed.set(i.currency, (owed.get(i.currency) ?? 0) + b);
   }
 
   const value = new Map<string, number>();
@@ -57,6 +66,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
         {c && (
           <div className="flex flex-wrap gap-2">
             {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="inline-flex items-center rounded-lg bg-[#25D366] px-4 py-2 text-sm font-medium text-white">WhatsApp</a>}
+            <Link href={`/admin/invoices/new/?customer=${c.id}`} className="inline-flex items-center rounded-lg border border-black/10 bg-white px-4 py-2 text-sm font-medium text-navy hover:bg-cream">+ Invoice</Link>
             <Link href={`/admin/quotations/new/?customer=${c.id}`} className={btnGold}>+ New quotation</Link>
           </div>
         )}
@@ -69,11 +79,12 @@ export default async function CustomerPage({ params, searchParams }: { params: P
       </div>
 
       {c && (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {[
             ["Quotations", String(quotes.length)],
             ["Bookings", String(bookings.length)],
             ["Booking value", value.size ? [...value].map(([cur, v]) => money(v, cur as Currency)).join(" + ") : "—"],
+            ["Balance due", owed.size ? [...owed].map(([cur, v]) => money(v, cur as Currency)).join(" + ") : "—"],
             ["Last trip", lastTrip ? `${fmtDate(lastTrip.travel_date ?? lastTrip.created_at)}` : "—"],
           ].map(([k, v]) => (
             <div key={k} className="rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
@@ -177,6 +188,27 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                           <span className="flex-1 text-navy">{routeText(q.journey)}</span>
                           <span className="font-semibold">{o ? money(optionTotals(o, Number(q.vat_percent)).total, q.currency) : ""}</span>
                           <span className={`rounded-full px-2.5 py-0.5 text-xs ${statusBadge[q.status]}`}>{statusLabel[q.status]}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Card>
+            <Card title="Invoices">
+              {invoices.length === 0 ? (
+                <p className="text-sm text-ink/55">No invoices yet.</p>
+              ) : (
+                <ul className="divide-y divide-black/5 text-sm">
+                  {invoices.map((i) => {
+                    const s = paymentSummary(i, i.payments ?? []);
+                    return (
+                      <li key={i.id}>
+                        <Link href={`/admin/invoices/${i.id}/`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 hover:bg-slate-50">
+                          <span className="w-32 font-mono text-xs">{i.number ?? "Draft"}</span>
+                          <span className="flex-1 text-xs text-ink/60">{fmtDate(i.issue_date ?? i.created_at)}</span>
+                          <span className="font-semibold">{money(Number(i.total_minor), i.currency)}</span>
+                          <span className={`rounded-full px-2.5 py-0.5 text-xs ${payStatusBadge[s.status]}`}>{payStatusLabel[s.status]}</span>
                         </Link>
                       </li>
                     );

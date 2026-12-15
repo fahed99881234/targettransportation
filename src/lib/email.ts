@@ -149,6 +149,27 @@ export async function sendQuotationEmail(q: QuotationEmailData): Promise<{ sent:
   }
 }
 
+export type DocumentEmail = { to: string; subject: string; heading: string; greeting: string; text: string; button: string; link: string; rtl: boolean };
+
+/** Sends the customer a link to a document (invoice, receipt). */
+export async function sendDocumentEmail(m: DocumentEmail): Promise<{ sent: boolean; error?: string }> {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!key || !from) return { sent: false, error: "Resend is not configured (RESEND_API_KEY / EMAIL_FROM)" };
+  const body = `<div${m.rtl ? ' dir="rtl" style="text-align:right"' : ""}>
+      <p>${esc(m.greeting)}</p>
+      <p>${esc(m.text)}</p>
+      <p style="margin:24px 0"><a href="${m.link}" style="display:inline-block;background:#dca54a;color:#0f172a;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700">${esc(m.button)}</a></p>
+    </div>`;
+  try {
+    const res = await new Resend(key).emails.send({ from, to: m.to, subject: m.subject, html: layout(m.heading, body) });
+    if (res.error) return { sent: false, error: res.error.message };
+    return { sent: true };
+  } catch (e) {
+    return { sent: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 /** Short alert to the team (BOOKING_NOTIFY_EMAIL), e.g. when a customer accepts a quotation. Never throws. */
 export async function sendTeamAlert(subject: string, lines: [string, string][], link: string): Promise<void> {
   const key = process.env.RESEND_API_KEY;

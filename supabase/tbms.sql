@@ -192,3 +192,56 @@ alter table public.rate_cards enable row level security;
 alter table public.quotations add column if not exists customer_signature text;  -- PNG data URL drawn on the quotation link
 alter table public.quotations add column if not exists signed_name        text;
 alter table public.quotations add column if not exists signed_at          timestamptz;
+
+-- ───────────────────────── Invoices, payments and receipts ─────────────────────────
+-- An invoice is the amount payable; each payment row is money received (or refunded)
+-- and gets its own receipt number. Issued invoices are not edited: void and re-issue instead.
+create table if not exists public.invoices (
+  id            uuid primary key default gen_random_uuid(),
+  number        text unique,                     -- INV-2026-00001, given when issued
+  status        text not null default 'draft' check (status in ('draft','issued','void')),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  created_by    text,
+  issue_date    date,
+  due_date      date,
+  customer_id   uuid references public.customers (id) on delete set null,
+  quotation_id  uuid references public.quotations (id) on delete set null,
+  booking_id    uuid references public.bookings (id) on delete set null,
+  language      text not null default 'en' check (language in ('en','ar')),
+  currency      text not null default 'SAR',
+  items         jsonb not null default '[]'::jsonb,   -- [{id, description, qty, unit}] unit in minor units, may be negative (discount)
+  vat_percent   numeric(5,2) not null default 0,
+  subtotal_minor bigint not null default 0,
+  vat_minor     bigint not null default 0,
+  total_minor   bigint not null default 0,
+  bill_to       jsonb not null default '{}'::jsonb,   -- name, company, phone, email, address, vat number (copied at issue)
+  trip          text,                                 -- short trip description shown on the invoice
+  notes         text,                                 -- shown on the invoice
+  terms         text[] not null default '{}',
+  internal_notes text,
+  public_token  text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  sent_at       timestamptz,
+  void_reason   text
+);
+create index if not exists invoices_created_idx on public.invoices (created_at desc);
+create index if not exists invoices_customer_idx on public.invoices (customer_id);
+create index if not exists invoices_status_idx on public.invoices (status);
+alter table public.invoices enable row level security;
+
+create table if not exists public.payments (
+  id            uuid primary key default gen_random_uuid(),
+  created_at    timestamptz not null default now(),
+  created_by    text,
+  invoice_id    uuid not null references public.invoices (id) on delete restrict,
+  kind          text not null default 'payment' check (kind in ('payment','refund')),
+  receipt_number text unique,                    -- RCT-2026-00001 (payments) / RFD-2026-00001 (refunds)
+  amount_minor  bigint not null check (amount_minor > 0),
+  method        text not null default 'cash',    -- cash, bank_transfer, card, stc_pay, online, other
+  reference     text,
+  paid_on       date not null default (now() at time zone 'Asia/Riyadh')::date,
+  notes         text
+);
+create index if not exists payments_invoice_idx on public.payments (invoice_id);
+create index if not exists payments_paid_on_idx on public.payments (paid_on desc);
+alter table public.payments enable row level security;

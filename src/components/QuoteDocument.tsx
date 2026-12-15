@@ -38,6 +38,7 @@ export type DocSettings = {
   stamp?: string;
   signatoryName?: string;
   signatoryTitle?: string;
+  bankDetails?: string;
 };
 
 export type DocData = {
